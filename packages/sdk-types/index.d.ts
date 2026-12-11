@@ -1,0 +1,262 @@
+// packages/sdk-types/index.d.ts
+declare module '@scrmux/sdk' {
+    export const SDK_VERSION: string;
+
+    export const PACKET_TYPE: Readonly<{
+        MOUSE: 0x01;
+        KEYBOARD: 0x02;
+        TOUCH: 0x03;
+        GAMEPAD: 0x04;
+        CUSTOM_MIN: 0x80;
+        CUSTOM_MAX: 0xfe;
+    }>;
+
+    export const INPUT_ACTION: Readonly<{
+        DOWN: 0;
+        UP: 1;
+        MOVE: 2;
+        CANCEL: 3;
+    }>;
+
+    export const MOUSE_BUTTON: Readonly<{
+        NONE: 0;
+        LEFT: 1;
+        RIGHT: 2;
+        MIDDLE: 4;
+        BACK: 8;
+        FORWARD: 16;
+    }>;
+
+    export const PERMISSIONS: Readonly<{
+        INPUT_MOUSE: 'input:mouse';
+        INPUT_KEYBOARD: 'input:keyboard';
+        INPUT_TOUCH: 'input:touch';
+        INPUT_GAMEPAD: 'input:gamepad';
+        CLIPBOARD_READ: 'clipboard:read';
+        CLIPBOARD_WRITE: 'clipboard:write';
+        NET_CUSTOM: 'net:custom';
+        NET_RAW: 'net:raw';
+        SCREEN_READ: 'screen:read';
+        UI_TOOLBAR: 'ui:toolbar';
+        UI_OVERLAY: 'ui:overlay';
+        STORAGE: 'storage';
+    }>;
+
+    export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
+    export type InputActionValue = (typeof INPUT_ACTION)[keyof typeof INPUT_ACTION];
+    export type TargetPlatform = 'linux' | 'windows' | 'android' | 'other';
+
+    export class PluginPermissionError extends Error {
+        readonly pluginId: string;
+        readonly permission: PermissionName;
+        constructor(pluginId: string, permission: PermissionName, action: string);
+    }
+
+    export interface RemoteCapabilities {
+        can_control?: boolean;
+        can_clipboard?: boolean;
+        can_uhid?: boolean;
+        is_linux?: boolean;
+        is_windows?: boolean;
+        is_android?: boolean;
+        [key: string]: unknown;
+    }
+
+    export interface PluginMatchRule {
+        /** 要求远端具备的能力开关，如 ['can_control'] */
+        requiresCapabilities?: Array<keyof RemoteCapabilities | string>;
+        /** 限制生效的远端操作系统 */
+        platforms?: TargetPlatform[];
+        /** 权限位掩码，例如 0b010 (PERMISSION_CONTROL) */
+        requiredPermissionMask?: number;
+    }
+
+    export interface GamepadStatePayload {
+        controllerNumber?: number;
+        activeMask?: number;
+        buttons?: number;
+        lt?: number;
+        rt?: number;
+        lx?: number;
+        ly?: number;
+        rx?: number;
+        ry?: number;
+    }
+
+    export interface InputModeCallbacks {
+        onActivate?: () => void;
+        onDeactivate?: () => void;
+    }
+
+    export interface InputModeHandle {
+        /** 激活当前模式，会自动停用同槽位中其他已激活的模式 */
+        activate(): boolean;
+        /** 主动停用当前模式 */
+        deactivate(): void;
+        /** 切换激活状态，返回切换后的激活状态 */
+        toggle(): boolean;
+        /** 查询当前模式是否处于激活状态 */
+        isActive(): boolean;
+        /** 销毁该模式注册 */
+        dispose(): void;
+    }
+
+    export interface ToolbarButtonOptions {
+        id?: string;
+        title: string;
+        /** SVG <path d="..."> 路径字符串 */
+        iconPath: string;
+        className?: string;
+        onClick?: (event: MouseEvent) => void;
+    }
+
+    export interface PluginContext {
+        readonly pluginId: string;
+        /** 插件卸载时触发 abort，可直接传入 addEventListener(..., { signal: ctx.signal }) */
+        readonly signal: AbortSignal;
+
+        /** 注册插件卸载时的状态清理回调（如释放按住的键鼠按键） */
+        onCleanup(fn: () => void): void;
+
+        readonly screen: Readonly<{
+            getRemoteCanvas(): HTMLCanvasElement | null;
+            /** 需要 'screen:read' 权限 */
+            getSrCanvas(): HTMLCanvasElement | null;
+            getContainer(): HTMLElement | null;
+            getVideoResolution(): { width: number; height: number } | undefined;
+            normalizeCoords(x: number, y: number): { x: number; y: number };
+            requestFullscreen(): void;
+            /** 需要 'input:mouse' 权限 */
+            requestPointerLock(): void;
+            exitPointerLock(): void;
+            isPointerLocked(): boolean;
+        }>;
+
+        readonly net: Readonly<{
+            getProtocol(): 'webrtc' | 'websocket' | string | undefined;
+            getSessionId(): string | undefined;
+            getCapabilities(): RemoteCapabilities | undefined;
+            /** 需要 'input:mouse' 权限 */
+            sendMouse(
+                action: InputActionValue,
+                dx: number,
+                dy: number,
+                buttons?: number,
+                wheelX?: number,
+                wheelY?: number
+            ): void;
+            /** 需要 'input:keyboard' 权限 */
+            sendKeyboard(
+                action: InputActionValue,
+                keyCode: number,
+                repeat?: number,
+                modifiers?: number
+            ): void;
+            sendTouch(
+                action: InputActionValue,
+                ptrId: number,
+                x: number,
+                y: number,
+                pressure?: number,
+                buttons?: number
+            ): void;
+            sendScroll(
+                x: number,
+                y: number,
+                hScroll: number,
+                vScroll: number,
+                buttons?: number
+            ): void;
+            sendGamepad(state: GamepadStatePayload): void;
+            sendUHID(packet: ArrayBuffer | ArrayBufferView, requiredPerm?: PermissionName): void;
+            /** 发送 0x80..0xFE 自定义扩展包，需要 'net:custom' 权限 */
+            sendCustom(opcode: number, payload?: Uint8Array | ArrayBuffer, ordered?: boolean): void;
+            sendRotate(): void;
+            /** 请求远端设备发送剪贴板内容（协议 0x08），需要 'clipboard:read' 权限 */
+            getClipboard(copyKey?: number): void;
+            /** 向远端设备写入剪贴板内容（协议 0x09），需要 'clipboard:write' 权限 */
+            setClipboard(text: string, paste?: boolean): void;
+            /** 监听来自远端的 0x80..0xFE 自定义扩展包，返回取消监听函数，需要 'net:custom' 权限 */
+            onCustomPacket(
+                opcode: number,
+                callback: (payload: Uint8Array, opcode: number) => void
+            ): () => void;
+            /** 发送原始二进制帧，需要 'net:raw' 权限 */
+            sendRaw(packet: ArrayBuffer | ArrayBufferView, ordered?: boolean): void;
+        }>;
+
+        readonly ui: Readonly<{
+            toast(message: string, duration?: number): void;
+            /** 需要 'ui:toolbar' 权限 */
+            addButton(options: ToolbarButtonOptions): HTMLButtonElement;
+            /** 需要 'ui:toolbar' 权限 */
+            addSeparator(): HTMLDivElement;
+            /** 在视频画面上方创建覆盖层容器（默认 pointer-events: none），需要 'ui:overlay' 权限 */
+            createOverlay(className?: string): HTMLDivElement;
+            /** 注入作用域样式表，卸载时自动移除 */
+            injectStyle(cssText: string): HTMLStyleElement;
+        }>;
+
+        readonly input: Readonly<{
+            /** 注册互斥输入模式，默认归入 'pointer' 槽位 */
+            registerMode(
+                modeId: string,
+                callbacks: InputModeCallbacks,
+                slotName?: 'pointer' | 'gamepad' | string
+            ): InputModeHandle;
+            getActiveMode(slotName?: string): string | null;
+            onSlotChange(
+                slotName: string,
+                listener: (activeFullModeId: string | null) => void
+            ): () => void;
+        }>;
+
+        readonly services: Readonly<{
+            /** 向其他插件暴露可调用能力，卸载时自动注销 */
+            register<T extends (...args: any[]) => any>(serviceName: string, handler: T): () => void;
+            has(serviceName: string): boolean;
+            /** 若提供方插件未启用则返回 undefined */
+            invoke<R = unknown>(serviceName: string, ...args: unknown[]): R | undefined;
+            /** 若服务不存在则抛出异常 */
+            invokeStrict<R = unknown>(serviceName: string, ...args: unknown[]): R;
+            emit<T = unknown>(eventName: string, payload?: T): void;
+            on<T = unknown>(eventName: string, listener: (payload: T) => void): () => void;
+        }>;
+
+        readonly storage: Readonly<{
+            /** 需要 'storage' 权限 */
+            get<T = unknown>(key: string, defaultValue?: T): T;
+            /** 需要 'storage' 权限 */
+            set(key: string, value: unknown): void;
+            /** 需要 'storage' 权限 */
+            remove(key: string): void;
+        }>;
+
+        readonly i18n: Readonly<{
+            t(key: string, paramsOrFallback?: Record<string, unknown> | string, fallback?: string): string;
+        }>;
+
+        readonly session: Readonly<{
+            getConfigValue(key: string): string | undefined;
+            /** 需要 'screen:read' 权限 */
+            getStreamWorker(): Worker | undefined;
+        }>;
+    }
+
+    export interface PluginDefinition {
+        /** 全局唯一标识，建议反向域名格式，如 'community.virtual-gamepad' */
+        id: string;
+        name?: string;
+        version?: string;
+        description?: string;
+        author?: string;
+        /** 自动激活条件（平台、远端能力与权限位掩码） */
+        match?: PluginMatchRule;
+        /** 插件运行所需的最小权限声明 */
+        permissions?: PermissionName[];
+        /** 插件挂载入口，支持同步或异步初始化 */
+        setup(ctx: PluginContext): void | Promise<void>;
+    }
+
+    export function definePlugin(definition: PluginDefinition): Readonly<PluginDefinition>;
+}

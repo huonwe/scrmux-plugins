@@ -1,0 +1,14 @@
+{
+  "name": "scrmux-plugins",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-store.mjs",
+    "typecheck": "tsc --noEmit",
+    "preview": "npx serve dist -p 4173 --cors"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0"
+  }
+}

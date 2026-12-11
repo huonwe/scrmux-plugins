@@ -1,0 +1,206 @@
+import { definePlugin, INPUT_ACTION } from '@scrmux/sdk';
+import styles from './style.css';
+
+// 与 scrmux 后端对齐的 Android KeyCode 与 AMETA 掩码
+const KEY = {
+    Ctrl:  { code: 113, meta: 0x1000 | 0x2000 },
+    Shift: { code: 59,  meta: 0x01 | 0x40 },
+    Alt:   { code: 57,  meta: 0x02 | 0x10 },
+    Meta:  { code: 117, meta: 0x10000 | 0x20000 },
+    Esc:   { code: 111, meta: 0 },
+    Tab:   { code: 61,  meta: 0 },
+    Del:   { code: 112, meta: 0 },
+    F5:    { code: 135, meta: 0 },
+    C:     { code: 31,  meta: 0 },
+    V:     { code: 50,  meta: 0 },
+    Z:     { code: 54,  meta: 0 },
+    A:     { code: 29,  meta: 0 },
+    D:     { code: 32,  meta: 0 },
+    Back:  { code: 4,   meta: 0 },
+    Home:  { code: 3,   meta: 0 },
+    Tasks: { code: 187, meta: 0 },
+};
+
+const DEFAULT_DESKTOP_MACROS = [
+    { id: 'esc', label: 'Esc', keys: ['Esc'] },
+    { id: 'copy', label: 'Ctrl+C', keys: ['Ctrl', 'C'] },
+    { id: 'paste', label: 'Ctrl+V', keys: ['Ctrl', 'V'] },
+    { id: 'undo', label: 'Ctrl+Z', keys: ['Ctrl', 'Z'] },
+    { id: 'alt-tab', label: 'Alt+Tab', keys: ['Alt', 'Tab'] },
+    { id: 'show-desk', label: 'Win+D', keys: ['Meta', 'D'] },
+    { id: 'refresh', label: 'F5', keys: ['F5'] },
+];
+
+const DEFAULT_ANDROID_MACROS = [
+    { id: 'back', label: 'Back', keys: ['Back'] },
+    { id: 'home', label: 'Home', keys: ['Home'] },
+    { id: 'tasks', label: 'Overview', keys: ['Tasks'] },
+    { id: 'esc', label: 'Esc', keys: ['Esc'] },
+    { id: 'copy', label: 'Ctrl+C', keys: ['Ctrl', 'C'] },
+    { id: 'paste', label: 'Ctrl+V', keys: ['Ctrl', 'V'] },
+];
+
+export default definePlugin({
+    id: 'community.macro-bar',
+    name: 'On-Screen Macro Bar',
+    version: '1.0.0',
+    description: 'Floating customizable shortcut & key-combo bar for touchscreens and quick desktop actions.',
+    author: 'scrmux-community',
+    match: {
+        requiresCapabilities: ['can_control'],
+        platforms: ['linux', 'windows', 'android'],
+        requiredPermissionMask: 0b010,
+    },
+    permissions: ['input:keyboard', 'ui:toolbar', 'ui:overlay', 'storage'],
+
+    setup(ctx) {
+        const isAndroid = Boolean(ctx.net.getCapabilities()?.is_android);
+        const storageKey = isAndroid ? 'macros:android' : 'macros:desktop';
+        const fallbackMacros = isAndroid ? DEFAULT_ANDROID_MACROS : DEFAULT_DESKTOP_MACROS;
+
+        let macros = ctx.storage.get(storageKey, null) || [...fallbackMacros];
+        let barVisible = ctx.storage.get('visible', false);
+        const activeTimers = new Set();
+
+        ctx.ui.injectStyle(styles);
+        const layer = ctx.ui.createOverlay('macro-bar-layer');
+
+        const dock = document.createElement('div');
+        dock.className = 'scrmux-macro-dock';
+        dock.hidden = !barVisible;
+
+        const dialog = document.createElement('div');
+        dialog.className = 'scrmux-macro-dialog';
+        dialog.hidden = true;
+        dialog.innerHTML = `
+            <input type="text" data-label placeholder="Label (e.g. Save)" maxlength="14" />
+            <select data-mod>
+                <option value="">No Modifier</option>
+                <option value="Ctrl">Ctrl +</option>
+                <option value="Alt">Alt +</option>
+                <option value="Shift">Shift +</option>
+                <option value="Meta">Win/Meta +</option>
+            </select>
+            <select data-key>
+                ${Object.keys(KEY)
+                    .filter((k) => !['Ctrl', 'Shift', 'Alt', 'Meta'].includes(k))
+                    .map((k) => `<option value="${k}">${k}</option>`)
+                    .join('')}
+            </select>
+            <button type="button" class="scrmux-macro-chip" data-save>Add</button>
+            <button type="button" class="scrmux-macro-chip" data-cancel>Cancel</button>
+        `;
+
+        layer.append(dock, dialog);
+
+        // 依次按下所有键，25ms 后逆序抬起，确保组合键被远端系统可靠识别
+        function triggerMacro(macro) {
+            const entries = (macro.keys || []).map((k) => KEY[k]).filter(Boolean);
+            if (entries.length === 0) return;
+
+            let meta = 0;
+            for (const item of entries) {
+                meta |= item.meta;
+                ctx.net.sendKeyboard(INPUT_ACTION.DOWN, item.code, 0, meta);
+            }
+
+            const timer = setTimeout(() => {
+                activeTimers.delete(timer);
+                if (ctx.signal.aborted) return;
+                for (let i = entries.length - 1; i >= 0; i--) {
+                    meta &= ~entries[i].meta;
+                    ctx.net.sendKeyboard(INPUT_ACTION.UP, entries[i].code, 0, meta);
+                }
+            }, 25);
+            activeTimers.add(timer);
+        }
+
+        function saveMacros() {
+            ctx.storage.set(storageKey, macros);
+            renderDock();
+        }
+
+        function renderDock() {
+            dock.replaceChildren();
+            for (const macro of macros) {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'scrmux-macro-chip';
+                chip.title = macro.keys.join(' + ');
+
+                const text = document.createElement('span');
+                text.textContent = macro.label;
+
+                const del = document.createElement('span');
+                del.className = 'scrmux-macro-del';
+                del.textContent = '×';
+                del.title = 'Remove';
+                del.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    macros = macros.filter((m) => m.id !== macro.id);
+                    saveMacros();
+                });
+
+                chip.append(text, del);
+                chip.addEventListener('click', () => triggerMacro(macro));
+                dock.appendChild(chip);
+            }
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'scrmux-macro-chip add-btn';
+            addBtn.textContent = '+ Macro';
+            addBtn.addEventListener('click', () => {
+                dialog.hidden = !dialog.hidden;
+            });
+            dock.appendChild(addBtn);
+        }
+
+        dialog.querySelector('[data-save]').addEventListener('click', () => {
+            const labelInput = dialog.querySelector('[data-label]');
+            const mod = dialog.querySelector('[data-mod]').value;
+            const key = dialog.querySelector('[data-key]').value;
+            const keys = mod ? [mod, key] : [key];
+            const label = labelInput.value.trim() || keys.join('+');
+
+            macros.push({ id: `custom-${Date.now()}`, label, keys });
+            labelInput.value = '';
+            dialog.hidden = true;
+            saveMacros();
+        });
+
+        dialog.querySelector('[data-cancel]').addEventListener('click', () => {
+            dialog.hidden = true;
+        });
+
+        const toggleBtn = ctx.ui.addButton({
+            id: 'communityMacroBarToggleBtn',
+            title: 'Macro Bar',
+            iconPath:
+                'M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
+            onClick: () => {
+                barVisible = !barVisible;
+                dock.hidden = !barVisible;
+                if (!barVisible) dialog.hidden = true;
+                toggleBtn.classList.toggle('active', barVisible);
+                ctx.storage.set('visible', barVisible);
+            },
+        });
+
+        if (barVisible) toggleBtn.classList.add('active');
+        renderDock();
+
+        // 注册服务供其他插件按 ID 调用宏
+        ctx.services.register('macro-bar:trigger', (macroId) => {
+            const found = macros.find((m) => m.id === macroId);
+            if (!found) return false;
+            triggerMacro(found);
+            return true;
+        });
+
+        ctx.onCleanup(() => {
+            for (const timer of activeTimers) clearTimeout(timer);
+            activeTimers.clear();
+        });
+    },
+});

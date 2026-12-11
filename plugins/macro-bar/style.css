@@ -1,0 +1,104 @@
+.scrmux-macro-dock {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: rgba(24, 26, 31, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    max-width: 92vw;
+    overflow-x: auto;
+    user-select: none;
+    z-index: 30;
+}
+
+.scrmux-macro-dock[hidden] {
+    display: none;
+}
+
+.scrmux-macro-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f1f3f5;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.12s, transform 0.08s;
+}
+
+.scrmux-macro-chip:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.scrmux-macro-chip:active {
+    transform: scale(0.95);
+    background: rgba(138, 180, 248, 0.35);
+}
+
+.scrmux-macro-chip.add-btn {
+    border-style: dashed;
+    color: #8ab4f8;
+    padding: 0 8px;
+}
+
+.scrmux-macro-del {
+    margin-left: 2px;
+    opacity: 0.55;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.scrmux-macro-del:hover {
+    opacity: 1;
+    color: #ff6b6b;
+}
+
+.scrmux-macro-dialog {
+    position: absolute;
+    bottom: 62px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(28, 30, 36, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    z-index: 31;
+}
+
+.scrmux-macro-dialog[hidden] {
+    display: none;
+}
+
+.scrmux-macro-dialog input,
+.scrmux-macro-dialog select {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 12px;
+}
