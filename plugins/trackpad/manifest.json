@@ -1,0 +1,17 @@
+{
+  "id": "scrmux.official.trackpad",
+  "name": "Touchpad Mode",
+  "version": "1.0.0",
+  "description": "Laptop-style relative trackpad mode with tap-to-click, two-finger right click, and two-finger scrolling.",
+  "author": "scrmux",
+  "category": "input",
+  "tags": ["trackpad", "touchpad", "mouse", "gesture"],
+  "iconPath": "M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 11H4V6h16v9zM4 18v-1h7v1H4zm9 0v-1h7v1h-7z",
+  "entry": "./index.js",
+  "match": {
+    "requiresCapabilities": ["can_control"],
+    "platforms": ["linux", "windows"],
+    "requiredPermissionMask": 2
+  },
+  "permissions": ["input:mouse", "input:keyboard", "ui:toolbar"]
+}

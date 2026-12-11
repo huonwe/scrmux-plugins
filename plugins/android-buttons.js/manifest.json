@@ -1,0 +1,29 @@
+{
+  "id": "official.android-buttons",
+  "name": "On-Screen Macro Bar",
+  "version": "1.0.0",
+  "description": "Floating customizable shortcut & key-combo bar for touchscreens and quick desktop actions.",
+  "author": "scrmux-official",
+  "category": "productivity",
+  "tags": [
+    "macro",
+    "shortcuts",
+    "touch",
+    "keyboard"
+  ],
+  "iconPath": "M21 6H3c-1.1 0-2 .9-2 2v8...",
+  "entry": "./index.js",
+  "match": {
+    "requiresCapabilities": [
+      "can_control"
+    ],
+    "platforms": [
+      "android"
+    ],
+    "requiredPermissionMask": 2
+  },
+  "permissions": [
+    "input:keyboard",
+    "ui:toolbar"
+  ]
+}
