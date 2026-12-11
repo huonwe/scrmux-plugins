@@ -157,9 +157,9 @@ export default definePlugin({
         }
 
         dialog.querySelector('[data-save]').addEventListener('click', () => {
-            const labelInput = dialog.querySelector('[data-label]');
-            const mod = dialog.querySelector('[data-mod]').value;
-            const key = dialog.querySelector('[data-key]').value;
+            const labelInput = /** @type {HTMLInputElement} */ (dialog.querySelector('[data-label]'));
+            const mod = /** @type {HTMLSelectElement} */ (dialog.querySelector('[data-mod]')).value;
+            const key = /** @type {HTMLSelectElement} */ (dialog.querySelector('[data-key]')).value;
             const keys = mod ? [mod, key] : [key];
             const label = labelInput.value.trim() || keys.join('+');
 
