@@ -61,12 +61,12 @@ declare module '@scrmux/sdk' {
         isLinux?: Function;
         isWindows?: Function;
         isAndroid?: Function;
-        isUnknown?: Function;
+        isPlatformOther?: Function;
         IsProtocolScrcpy?: Function;
         isProtocolSunshine?: Function;
         isProtocolGamestream?: Function;
         isProtocolVnc?: Function;
-        isProtocolUnknow?: Function;
+        isProtocolOther?: Function;
 
         [key: string]: unknown;
     }
