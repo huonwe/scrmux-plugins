@@ -47,7 +47,7 @@ export default definePlugin({
     description: 'Floating customizable shortcut & key-combo bar for touchscreens and quick desktop actions.',
     author: 'scrmux-community',
     match: {
-        requiresCapabilities: ['can_control'],
+        abilities: ['can_input'],
         platforms: ['linux', 'windows', 'android'],
         requiredPermissionMask: 0b010,
     },

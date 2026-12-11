@@ -18,6 +18,7 @@
     "platforms": [
       "android"
     ],
+    "protocols": ["scrcpy"],
     "requiredPermissionMask": 2
   },
   "permissions": [

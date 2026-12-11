@@ -147,7 +147,7 @@ export default definePlugin({
     description: 'XInput gamepad emulation supporting both on-screen virtual controls and physical Web Gamepad API controllers.',
     author: 'scrmux',
     match: {
-        requiresCapabilities: ['can_control'],
+        abilities: ['can_input'],
         platforms: ['windows'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },

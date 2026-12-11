@@ -156,7 +156,7 @@ export default definePlugin({
     description: 'Kernel-level UHID HID keyboard forwarding for Android with full modifier and F1-F12 support.',
     author: 'scrmux',
     match: {
-        requiresCapabilities: ['can_control', 'can_uhid'],
+        abilities: ['can_input', 'can_uhid'],
         platforms: ['android'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },

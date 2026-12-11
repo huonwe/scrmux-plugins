@@ -221,7 +221,7 @@ export default definePlugin({
     description: 'Kernel-level UHID virtual gamepad with analog stick, 8-way hat switch, and full button layout for Android.',
     author: 'scrmux',
     match: {
-        requiresCapabilities: ['can_control', 'can_uhid'],
+        abilities: ['can_input', 'can_uhid'],
         platforms: ['android'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },

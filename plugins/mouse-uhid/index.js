@@ -123,7 +123,7 @@ export default definePlugin({
     description: 'Kernel-level UHID relative mouse with Pointer Lock, multi-button clicks, and wheel forwarding for Android.',
     author: 'scrmux',
     match: {
-        requiresCapabilities: ['can_control', 'can_uhid'],
+        abilities: ['can_input', 'can_uhid'],
         platforms: ['android'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },

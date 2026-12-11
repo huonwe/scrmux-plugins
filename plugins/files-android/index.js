@@ -33,7 +33,7 @@ export default definePlugin({
     description: 'Drag-and-drop file/APK push and remote /sdcard file browser for Android devices.',
     author: 'scrmux',
     match: {
-        requiresCapabilities: ['can_control'],
+        abilities: ['can_input'],
         platforms: ['android'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },

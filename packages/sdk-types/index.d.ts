@@ -53,18 +53,27 @@ declare module '@scrmux/sdk' {
     }
 
     export interface RemoteCapabilities {
-        can_control?: boolean;
-        can_clipboard?: boolean;
-        can_uhid?: boolean;
-        is_linux?: boolean;
-        is_windows?: boolean;
-        is_android?: boolean;
+        canVideo?: Function;
+        canAudio?: Function;
+        canInput?: Function;
+        canClipboard?: Function;
+        canUhid?: Function;
+        isLinux?: Function;
+        isWindows?: Function;
+        isAndroid?: Function;
+        isUnknown?: Function;
+        IsProtocolScrcpy?: Function;
+        isProtocolSunshine?: Function;
+        isProtocolGamestream?: Function;
+        isProtocolVnc?: Function;
+        isProtocolUnknow?: Function;
+
         [key: string]: unknown;
     }
 
     export interface PluginMatchRule {
-        /** 要求远端具备的能力开关，如 ['can_control'] */
-        requiresCapabilities?: Array<keyof RemoteCapabilities | string>;
+        /** 要求远端具备的能力开关，如 ['can_input'] */
+        abilities?: Array<keyof RemoteCapabilities | string>;
         /** 限制生效的远端操作系统 */
         platforms?: TargetPlatform[];
         /** 权限位掩码，例如 0b010 (PERMISSION_CONTROL) */
