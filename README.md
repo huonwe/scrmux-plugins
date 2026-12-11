@@ -1,1 +1,186 @@
 # scrmux-plugins
+
+The official and community plugin repository for [scrmux](https://github.com/huonwe/scrmux). This repository hosts dynamically installable frontend capability extensions and automatically builds the `registry.json` index consumed by the client Plugin Store.
+
+---
+
+## Directory Structure
+
+```text
+scrmux-plugins/
+├── packages/
+│   └── sdk-types/
+│       └── index.d.ts        # @scrmux/sdk type declarations for checkJs validation
+├── plugins/                  # Plugin source directory (one subdirectory per plugin)
+│   └── <plugin-name>/
+│       ├── manifest.json     # Metadata, environment matching rules, and permissions
+│       └── index.js          # Plugin entry point (ESM)
+├── scripts/
+│   └── build-store.mjs       # Bundles all plugins and generates dist/registry.json
+└── package.json
+```
+
+---
+
+## Quick Start: Creating a Minimal Plugin
+
+The example below walks through creating a `hello-toast` plugin that adds a button to the top control bar and displays a toast notification when clicked.
+
+### 1. Create the Plugin Directory
+
+Create a new folder at `plugins/hello-toast/` containing `manifest.json` and `index.js`.
+
+### 2. Write `plugins/hello-toast/manifest.json`
+
+```json
+{
+  "id": "yourname.hello-toast",
+  "name": "Hello Toast",
+  "version": "1.0.0",
+  "description": "Adds a sample button to the top control bar and displays a toast notification.",
+  "author": "yourname",
+  "category": "utilities",
+  "tags": ["example", "toast"],
+  "iconPath": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",
+  "entry": "./index.js",
+  "match": {
+    "platforms": [],
+    "abilities": [],
+    "protocols": []
+  },
+  "permissions": ["ui:toolbar"]
+}
+```
+
+> **Note:** Your `id` must be globally unique and **must not use the `scrmux.builtin.*` prefix**, which is reserved for core built-in plugins in the main host application.
+
+### 3. Write `plugins/hello-toast/index.js`
+
+```javascript
+import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
+
+export default definePlugin({
+    id: 'yourname.hello-toast',
+    name: 'Hello Toast',
+    version: '1.0.0',
+    permissions: [PERMISSIONS.UI_TOOLBAR],
+
+    setup(ctx) {
+        // Add a toolbar button (automatically removed when the plugin is disabled or uninstalled)
+        ctx.ui.addButton({
+            id: 'hello-toast-btn',
+            title: 'Say Hello',
+            iconPath: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+            onClick() {
+                const res = ctx.screen.getVideoResolution();
+                const info = res ? `${res.width}x${res.height}` : 'unknown';
+                ctx.ui.toast(`Hello scrmux! Current resolution: ${info}`, 2000);
+            },
+        });
+
+        // Pass ctx.signal to global event listeners so they are automatically unbound on unmount
+        window.addEventListener(
+            'keydown',
+            (e) => {
+                if (e.altKey && e.key.toLowerCase() === 'h') {
+                    ctx.ui.toast('Triggered via Alt + H');
+                }
+            },
+            { signal: ctx.signal }
+        );
+
+        // Register a cleanup hook for custom timers, observers, or state
+        ctx.onCleanup(() => {
+            console.log(`[${ctx.pluginId}] cleaned up`);
+        });
+    },
+});
+```
+
+---
+
+## Local Build & Hot Debugging
+
+### 1. Install Dependencies & Start Local Preview
+
+```bash
+npm install
+npm run typecheck   # Run JSDoc / TypeScript type checking
+npm run build       # Bundle plugins into dist/ and generate registry.json
+npm run preview     # Start local static server (defaults to http://localhost:4173)
+```
+
+### 2. Live-Load in the scrmux Client
+
+1. Open a `scrmux` remote control session and connect to a device.
+2. Click the **Plugin Store** icon in the top control bar and switch to the **Developer** tab.
+3. Enter your local bundle URL and click **Load & Mount**:
+   ```text
+   http://localhost:4173/plugins/hello-toast/index.js
+   ```
+4. Review and confirm the requested permissions to mount the plugin immediately. After making code changes and re-running `npm run build`, click **Hot Reload** under the **Installed** tab to test updates without refreshing the session.
+
+---
+
+## Manifest Specification & Environment Matching (`match`)
+
+The `match` object in `manifest.json` declares which remote environments your plugin supports. Leave an array empty or omit the field to allow all values for that dimension:
+
+```json
+"match": {
+  "platforms": ["android"],
+  "abilities": ["can_input", "can_uhid"],
+  "protocols": ["scrcpy"],
+  "requiredPermissionMask": 2
+}
+```
+
+| Field | Allowed Values | Description |
+| :--- | :--- | :--- |
+| `platforms` | `"android"`, `"linux"`, `"windows"`, `"macos"` | Target remote operating systems |
+| `abilities` | `"can_input"`, `"can_uhid"`, `"can_clipboard"`, `"can_audio"`, `"can_video"` | Required capabilities supported by the remote driver |
+| `protocols` | `"scrcpy"`, `"sunshine"`, `"gamestream"`, `"vnc"` | Supported underlying streaming protocols |
+| `requiredPermissionMask` | Numeric bitmask (e.g., `2` for input control) | Minimum session permission mask required to mount |
+
+---
+
+## Permissions Reference (`permissions`)
+
+All APIs involving input injection, network packets, UI injection, and persistent storage are sandbox-guarded. Declare every required permission in both `manifest.json` and `definePlugin`:
+
+| SDK Constant (`PERMISSIONS.*`) | String Value | Description |
+| :--- | :--- | :--- |
+| `INPUT_MOUSE` | `'input:mouse'` | Send mouse movement, clicks, wheel events, and request Pointer Lock |
+| `INPUT_KEYBOARD` | `'input:keyboard'` | Send keystrokes and screen rotation commands |
+| `INPUT_TOUCH` | `'input:touch'` | Send single-touch, multi-touch, and scroll events |
+| `INPUT_GAMEPAD` | `'input:gamepad'` | Send virtual gamepad and UHID peripheral inputs |
+| `CLIPBOARD_READ` | `'clipboard:read'` | Read the remote device clipboard |
+| `CLIPBOARD_WRITE` | `'clipboard:write'` | Write text to the remote device clipboard |
+| `NET_CUSTOM` | `'net:custom'` | Send and receive custom plugin packets (Opcodes `0x80`–`0xFE`) |
+| `NET_RAW` | `'net:raw'` | Send raw binary frames directly over the control channel |
+| `SCREEN_READ` | `'screen:read'` | Access the super-resolution canvas (`getSrCanvas`) and stream worker |
+| `UI_TOOLBAR` | `'ui:toolbar'` | Call `ctx.ui.addButton()` and `ctx.ui.addSeparator()` |
+| `UI_OVERLAY` | `'ui:overlay'` | Call `ctx.ui.createOverlay()` to render HUD layers over the video stream |
+| `STORAGE` | `'storage'` | Read and write isolated key-value pairs via `ctx.storage` |
+
+---
+
+## SDK Context (`ctx`) Quick Reference
+
+The `ctx` object passed to `setup(ctx)` exposes the following namespaces:
+
+* **`ctx.ui`**: `toast(msg, duration)`, `addButton(opts)`, `addSeparator()`, `createOverlay(className)`, `injectStyle(cssText)`. All DOM nodes and stylesheets created through `ctx.ui` are tracked by the host and automatically removed when the plugin is disabled or uninstalled.
+* **`ctx.net`**: `sendMouse(...)`, `sendKeyboard(...)`, `sendTouch(...)`, `sendScroll(...)`, `sendRotate()`, `sendGamepad(...)`, `sendUHID(...)`, `getClipboard()`, `setClipboard(text, paste)`, `sendCustom(opcode, payload)`, `onCustomPacket(opcode, cb)`, `getCapabilities()`, `getProtocol()`, `getSessionId()`.
+* **`ctx.screen`**: `getRemoteCanvas()`, `getContainer()`, `normalizeCoords(clientX, clientY)`, `getVideoResolution()`, `requestFullscreen()`, `requestPointerLock()`, `exitPointerLock()`, `isPointerLocked()`.
+* **`ctx.input`**: `registerMode(modeId, { onActivate, onDeactivate }, slotName = 'pointer')`, `getActiveMode(slotName)`, `onSlotChange(slotName, listener)`. Coordinates mutually exclusive input modes (e.g., suspending default touch/mouse gestures while trackpad or virtual gamepad mode is active).
+* **`ctx.storage`**: `get(key, defaultValue)`, `set(key, value)`, `remove(key)` (automatically namespaced per `pluginId`).
+* **`ctx.services`**: `register(name, handler)`, `invoke(name, ...args)`, `has(name)`, `emit(event, payload)`, `on(event, listener)` (inter-plugin service and event bus).
+* **`ctx.i18n`**: `t(key, paramsOrFallback, fallback)` (access host translations with optional fallback strings).
+
+---
+
+## Development Guidelines
+
+1. **Do not import host modules via relative paths:** Plugins are bundled independently. Aside from `@scrmux/sdk`, never import internal host paths such as `../screen.js` or `../connection.js`.
+2. **Ensure zero-leak hot-swapping:** Always pass `{ signal: ctx.signal }` to DOM event listeners and register custom cleanup logic via `ctx.onCleanup()` so toggling or uninstalling a plugin leaves no lingering listeners, timers, or DOM nodes.
+3. **Verify before opening a Pull Request:** Ensure `npm run typecheck && npm run build` completes with zero errors. Once merged into the default branch, GitHub Actions automatically builds and publishes the updated store registry.
