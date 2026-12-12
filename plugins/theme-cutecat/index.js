@@ -1,8 +1,8 @@
 // /static/capabilities/status-overlay.js
 import { definePlugin } from '@scrmux/sdk';
 
-const KAWAII_OVERLAY_CSS = `
-    .scrmux-kawaii-layer {
+const CUTECAT_OVERLAY_CSS = `
+    .scrmux-cutecat-layer {
         position: absolute;
         inset: 0;
         z-index: 45;
@@ -20,14 +20,14 @@ const KAWAII_OVERLAY_CSS = `
         transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
     }
 
-    .scrmux-kawaii-layer.is-hidden {
+    .scrmux-cutecat-layer.is-hidden {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
     }
 
     /* 柔和波点背景纹理 */
-    .scrmux-kawaii-layer::before {
+    .scrmux-cutecat-layer::before {
         content: "";
         position: absolute;
         inset: 0;
@@ -40,25 +40,25 @@ const KAWAII_OVERLAY_CSS = `
     }
 
     /* 漂浮星光装饰 */
-    .scrmux-kawaii-sparkles {
+    .scrmux-cutecat-sparkles {
         position: absolute;
         inset: 0;
         pointer-events: none;
     }
 
-    .scrmux-kawaii-sparkles span {
+    .scrmux-cutecat-sparkles span {
         position: absolute;
         font-size: 16px;
         opacity: 0.55;
         animation: scrmux-twinkle 2.8s infinite ease-in-out;
     }
 
-    .scrmux-kawaii-sparkles span:nth-child(1) { top: 22%; left: 26%; color: #ffb3d1; animation-delay: 0s; }
-    .scrmux-kawaii-sparkles span:nth-child(2) { top: 26%; right: 27%; color: #9be7ff; animation-delay: 0.7s; font-size: 14px; }
-    .scrmux-kawaii-sparkles span:nth-child(3) { bottom: 25%; left: 29%; color: #ffe599; animation-delay: 1.4s; font-size: 13px; }
-    .scrmux-kawaii-sparkles span:nth-child(4) { bottom: 23%; right: 25%; color: #d5b8ff; animation-delay: 2.1s; }
+    .scrmux-cutecat-sparkles span:nth-child(1) { top: 22%; left: 26%; color: #ffb3d1; animation-delay: 0s; }
+    .scrmux-cutecat-sparkles span:nth-child(2) { top: 26%; right: 27%; color: #9be7ff; animation-delay: 0.7s; font-size: 14px; }
+    .scrmux-cutecat-sparkles span:nth-child(3) { bottom: 25%; left: 29%; color: #ffe599; animation-delay: 1.4s; font-size: 13px; }
+    .scrmux-cutecat-sparkles span:nth-child(4) { bottom: 23%; right: 25%; color: #d5b8ff; animation-delay: 2.1s; }
 
-    .scrmux-kawaii-card {
+    .scrmux-cutecat-card {
         position: relative;
         z-index: 1;
         display: flex;
@@ -79,23 +79,23 @@ const KAWAII_OVERLAY_CSS = `
     }
 
     /* 猫耳小电视角色容器 */
-    .scrmux-kawaii-mascot {
+    .scrmux-cutecat-mascot {
         width: 96px;
         height: 86px;
         margin-bottom: 2px;
         filter: drop-shadow(0 8px 16px rgba(255, 158, 199, 0.2));
     }
 
-    .scrmux-kawaii-layer[data-state="loading"] .scrmux-kawaii-mascot {
+    .scrmux-cutecat-layer[data-state="loading"] .scrmux-cutecat-mascot {
         animation: scrmux-neko-bounce 1.15s infinite ease-in-out;
     }
 
-    .scrmux-kawaii-layer[data-state="no-signal"] .scrmux-kawaii-mascot {
+    .scrmux-cutecat-layer[data-state="no-signal"] .scrmux-cutecat-mascot {
         animation: scrmux-neko-wobble 2.6s infinite ease-in-out;
         filter: drop-shadow(0 8px 16px rgba(255, 130, 155, 0.22));
     }
 
-    .scrmux-kawaii-layer[data-state="idle"] .scrmux-kawaii-mascot {
+    .scrmux-cutecat-layer[data-state="idle"] .scrmux-cutecat-mascot {
         animation: scrmux-neko-breathe 3s infinite ease-in-out;
     }
 
@@ -104,18 +104,18 @@ const KAWAII_OVERLAY_CSS = `
         transform-origin: bottom center;
     }
 
-    .scrmux-kawaii-layer[data-state="loading"] .neko-ear-l {
+    .scrmux-cutecat-layer[data-state="loading"] .neko-ear-l {
         animation: scrmux-ear-wiggle-l 1.15s infinite ease-in-out;
     }
-    .scrmux-kawaii-layer[data-state="loading"] .neko-ear-r {
+    .scrmux-cutecat-layer[data-state="loading"] .neko-ear-r {
         animation: scrmux-ear-wiggle-r 1.15s infinite ease-in-out;
     }
 
     /* 按状态切换 SVG 表情分组 */
     .neko-face { display: none; }
-    .scrmux-kawaii-layer[data-state="loading"] .neko-face-loading { display: block; }
-    .scrmux-kawaii-layer[data-state="no-signal"] .neko-face-nosignal { display: block; }
-    .scrmux-kawaii-layer[data-state="idle"] .neko-face-idle { display: block; }
+    .scrmux-cutecat-layer[data-state="loading"] .neko-face-loading { display: block; }
+    .scrmux-cutecat-layer[data-state="no-signal"] .neko-face-nosignal { display: block; }
+    .scrmux-cutecat-layer[data-state="idle"] .neko-face-idle { display: block; }
 
     .neko-tear {
         animation: scrmux-tear-drop 1.6s infinite ease-in;
@@ -126,7 +126,7 @@ const KAWAII_OVERLAY_CSS = `
     }
 
     /* 标题与跳动省略号 */
-    .scrmux-kawaii-title-row {
+    .scrmux-cutecat-title-row {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -137,36 +137,36 @@ const KAWAII_OVERLAY_CSS = `
         color: #fff2f7;
     }
 
-    .scrmux-kawaii-layer[data-state="loading"] .scrmux-kawaii-title-row {
+    .scrmux-cutecat-layer[data-state="loading"] .scrmux-cutecat-title-row {
         color: #ffd1e6;
     }
 
-    .scrmux-kawaii-layer[data-state="no-signal"] .scrmux-kawaii-title-row {
+    .scrmux-cutecat-layer[data-state="no-signal"] .scrmux-cutecat-title-row {
         color: #ff9bb0;
     }
 
-    .scrmux-kawaii-dots {
+    .scrmux-cutecat-dots {
         display: inline-flex;
         gap: 4px;
         margin-left: 2px;
     }
 
-    .scrmux-kawaii-dots[hidden] {
+    .scrmux-cutecat-dots[hidden] {
         display: none;
     }
 
-    .scrmux-kawaii-dots span {
+    .scrmux-cutecat-dots span {
         width: 6px;
         height: 6px;
         border-radius: 50%;
         background: #9be7ff;
         animation: scrmux-dot-hop 1s infinite ease-in-out;
     }
-    .scrmux-kawaii-dots span:nth-child(2) { background: #ffb3d1; animation-delay: 0.16s; }
-    .scrmux-kawaii-dots span:nth-child(3) { background: #ffe599; animation-delay: 0.32s; }
+    .scrmux-cutecat-dots span:nth-child(2) { background: #ffb3d1; animation-delay: 0.16s; }
+    .scrmux-cutecat-dots span:nth-child(3) { background: #ffe599; animation-delay: 0.32s; }
 
     /* 胶囊副标题 */
-    .scrmux-kawaii-pill {
+    .scrmux-cutecat-pill {
         font-size: 12px;
         font-weight: 600;
         letter-spacing: 0.04em;
@@ -179,18 +179,18 @@ const KAWAII_OVERLAY_CSS = `
         word-break: break-word;
     }
 
-    .scrmux-kawaii-actions {
+    .scrmux-cutecat-actions {
         margin-top: 6px;
         display: flex;
         gap: 10px;
     }
 
-    .scrmux-kawaii-actions[hidden] {
+    .scrmux-cutecat-actions[hidden] {
         display: none;
     }
 
     /* 糖果胶囊重连按钮 */
-    .scrmux-kawaii-btn {
+    .scrmux-cutecat-btn {
         appearance: none;
         border: none;
         background: linear-gradient(135deg, #ff9ec7 0%, #ff7ea8 100%);
@@ -206,13 +206,13 @@ const KAWAII_OVERLAY_CSS = `
         transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
     }
 
-    .scrmux-kawaii-btn:hover {
+    .scrmux-cutecat-btn:hover {
         transform: translateY(-2px) scale(1.03);
         box-shadow: 0 8px 22px rgba(255, 134, 178, 0.5);
         filter: brightness(1.05);
     }
 
-    .scrmux-kawaii-btn:active {
+    .scrmux-cutecat-btn:active {
         transform: translateY(0) scale(0.96);
     }
 
@@ -266,7 +266,7 @@ const KAWAII_OVERLAY_CSS = `
 `;
 
 const NEKO_MASCOT_SVG = `
-<svg class="scrmux-kawaii-mascot" viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg class="scrmux-cutecat-mascot" viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
     <!-- 左猫耳 -->
     <g class="neko-ear-l">
         <path d="M24 38 L18 12 C17 8 22 6 25 9 L44 25 Z" fill="#ffb3d1" stroke="#ffd8e8" stroke-width="2.5" stroke-linejoin="round"/>
@@ -317,8 +317,8 @@ const NEKO_MASCOT_SVG = `
 `;
 
 export default definePlugin({
-    id: 'scrmux.official.status-overlay',
-    name: 'Kawaii Session Status Overlay',
+    id: 'scrmux.theme.cutecat-overlay',
+    name: 'Cute Cat Status Overlay',
     version: '1.0.0',
     description: 'Cute neko-monitor NOW LOADING and NO SIGNAL overlay for connection states.',
     author: 'scrmux',
@@ -326,42 +326,42 @@ export default definePlugin({
     permissions: ['ui:overlay'],
 
     setup(ctx) {
-        ctx.ui.injectStyle(KAWAII_OVERLAY_CSS);
+        ctx.ui.injectStyle(CUTECAT_OVERLAY_CSS);
 
-        const layer = ctx.ui.createOverlay('scrmux-kawaii-layer');
+        const layer = ctx.ui.createOverlay('scrmux-cutecat-layer');
         layer.style.cssText = '';
         // 1. 默认先隐藏，避免未激活或已处于 streaming 状态时遮挡画面
         layer.classList.add('is-hidden');
 
         const sparkles = document.createElement('div');
-        sparkles.className = 'scrmux-kawaii-sparkles';
+        sparkles.className = 'scrmux-cutecat-sparkles';
         sparkles.innerHTML = '<span>✦</span><span>♡</span><span>★</span><span>✦</span>';
 
         const card = document.createElement('div');
-        card.className = 'scrmux-kawaii-card';
+        card.className = 'scrmux-cutecat-card';
 
         const mascotWrap = document.createElement('div');
         mascotWrap.innerHTML = NEKO_MASCOT_SVG.trim();
         const mascotEl = mascotWrap.firstElementChild;
 
         const titleRow = document.createElement('div');
-        titleRow.className = 'scrmux-kawaii-title-row';
+        titleRow.className = 'scrmux-cutecat-title-row';
         const titleText = document.createElement('span');
         const dots = document.createElement('span');
-        dots.className = 'scrmux-kawaii-dots';
+        dots.className = 'scrmux-cutecat-dots';
         dots.innerHTML = '<span></span><span></span><span></span>';
         titleRow.append(titleText, dots);
 
         const subPill = document.createElement('div');
-        subPill.className = 'scrmux-kawaii-pill';
+        subPill.className = 'scrmux-cutecat-pill';
 
         const actions = document.createElement('div');
-        actions.className = 'scrmux-kawaii-actions';
+        actions.className = 'scrmux-cutecat-actions';
         actions.hidden = true;
 
         const reloadBtn = document.createElement('button');
         reloadBtn.type = 'button';
-        reloadBtn.className = 'scrmux-kawaii-btn';
+        reloadBtn.className = 'scrmux-cutecat-btn';
         reloadBtn.textContent = '✿ RECONNECT';
         reloadBtn.addEventListener(
             'click',
