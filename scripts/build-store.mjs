@@ -144,6 +144,7 @@ async function buildStore() {
             iconPath: manifest.iconPath || '',
             match: manifest.match || {},
             permissions: manifest.permissions || [],
+            settings: manifest.settings || [],
             entryUrl,
             integrity,
         });
