@@ -247,7 +247,7 @@ The `match` object in `manifest.json` declares which remote environments a `sess
 | Field | Allowed Values | Description |
 | :--- | :--- | :--- |
 | `platforms` | `"android"`, `"linux"`, `"windows"`, `"macos"` | Target remote operating systems |
-| `abilities` | `"can_input"`, `"can_uhid"`, `"can_clipboard"`, `"can_audio"`, `"can_video"` | Required capabilities supported by the remote driver |
+| `abilities` | `"can_shell"`,`"can_input"`, `"can_uhid"`, `"can_clipboard"`, `"can_audio"`, `"can_video"` | Required capabilities supported by the remote driver |
 | `protocols` | `"scrcpy"`, `"sunshine"`, `"gamestream"`, `"vnc"` | Supported underlying streaming protocols |
 | `requiredPermissionMask` | Numeric bitmask (e.g., `2` for input control) | Minimum session permission mask required to mount |
 
@@ -278,15 +278,14 @@ All APIs involving input injection, network packets, UI injection, and persisten
 
 The `ctx` object passed to `setup(ctx)` exposes the following namespaces:
 
-- **`ctx.ui`**: `toast(msg, duration)`, `addButton(opts)`, `addSeparator()`, `createOverlay(className)`, `injectStyle(cssText)`. All DOM nodes and stylesheets created through `ctx.ui` are tracked by the host and automatically removed when the plugin is disabled or uninstalled.
-- **`ctx.net`**: `sendMouse(...)`, `sendKeyboard(...)`, `sendTouch(...)`, `sendScroll(...)`, `sendRotate()`, `sendGamepad(...)`, `sendUHID(...)`, `getClipboard()`, `setClipboard(text, paste)`, `sendCustom(opcode, payload)`, `onCustomPacket(opcode, cb)`, `getCapabilities()`, `getProtocol()`, `getSessionId()`.
-- **`ctx.screen`**: `getRemoteCanvas()`, `getContainer()`, `normalizeCoords(clientX, clientY)`, `getVideoResolution()`, `requestFullscreen()`, `requestPointerLock()`, `exitPointerLock()`, `isPointerLocked()`.
+- **`ctx.ui`**: `toast(msg, duration)`, `addButton(opts)`, `addSeparator()`, `createOverlay(className)`, `injectStyle(cssText)`, `onConfigure(callback)`. All DOM nodes, stylesheets, and custom configurator hooks registered through `ctx.ui` are tracked by the host and automatically removed when the plugin is disabled or uninstalled.
+- **`ctx.net`**: `sendMouse(...)`, `sendKeyboard(...)`, `sendTouch(...)`, `sendScroll(...)`, `sendRotate()`, `sendGamepad(...)`, `sendUHID(...)`, `getClipboard()`, `setClipboard(text, paste)`, `sendCustom(opcode, payload)`, `onCustomPacket(opcode, cb)`, `sendRaw(packet, ordered)`, `getCapabilities()`, `getProtocol()`, `getSessionId()`, `ping(timeoutMs)`, `getStats()`.
+- **`ctx.screen`**: `getRemoteCanvas()`, `getSrCanvas()` (requires `'screen:read'`), `getContainer()`, `normalizeCoords(clientX, clientY)`, `getVideoResolution()`, `requestFullscreen()`, `requestPointerLock()`, `exitPointerLock()`, `isPointerLocked()`, `getSrStats()`, `setSrStatsEnabled(enabled)`, `requestSrStats()`.
 - **`ctx.input`**: `registerMode(modeId, { onActivate, onDeactivate }, slotName = 'pointer')`, `getActiveMode(slotName)`, `onSlotChange(slotName, listener)`. Coordinates mutually exclusive modes across named slots such as `'pointer'`, `'gamepad'`, and `'status-overlay'`.
 - **`ctx.session`**: `getState()`, `onStateChange(callback, { immediate: true })`, `getConfigValue(key)`, `getStreamWorker()` (requires `'screen:read'`). Tracks connection lifecycle transitions (`'idle' | 'loading' | 'streaming' | 'no-signal'`).
-- **`ctx.storage`**: `get(key, defaultValue)`, `set(key, value)`, `remove(key)` (automatically namespaced per `pluginId`).
-- **`ctx.services`**: `register(name, handler)`, `invoke(name, ...args)`, `has(name)`, `emit(event, payload)`, `on(event, listener)` (inter-plugin service and event bus).
+- **`ctx.storage`**: `get(key, defaultValue)`, `set(key, value)`, `remove(key)`, `getAll()`, `clear()`, `onChange(callback)` (requires `'storage'`). Backed by an isolated per-plugin storage bucket (`scrmux:plugin-data:<pluginId>`) that integrates with declarative `settings` schemas in `manifest.json` and emits live change events when updated via the Plugin Store gear menu.
+- **`ctx.services`**: `register(name, handler)`, `invoke(name, ...args)`, `invokeStrict(name, ...args)`, `has(name)`, `emit(event, payload)`, `on(event, listener)` (inter-plugin service and event bus).
 - **`ctx.i18n`**: `t(key, paramsOrFallback, fallback)` (access host translations with optional fallback strings).
-
 ---
 
 ## Development Guidelines
