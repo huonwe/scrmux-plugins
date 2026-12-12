@@ -27,6 +27,31 @@ declare module '@scrmux/sdk' {
         FORWARD: 16;
     }>;
 
+    export interface PluginSettingOption {
+        label: string;
+        value: string | number;
+    }
+
+    export interface PluginSettingField {
+        key: string;
+        label: string;
+        description?: string;
+        type: 'boolean' | 'string' | 'password' | 'number' | 'select';
+        default?: boolean | string | number;
+        options?: Array<PluginSettingOption | string>;
+        min?: number;
+        max?: number;
+        step?: number;
+        placeholder?: string;
+    }
+
+    export interface PluginStorageChangeEvent<T = unknown> {
+        key: string | null;
+        newValue: T | undefined;
+        oldValue: T | undefined;
+        data: Record<string, unknown>;
+    }
+
     export type SessionLifecycleState = 'idle' | 'loading' | 'streaming' | 'no-signal';
 
     export interface SessionStateSnapshot {
@@ -40,6 +65,7 @@ declare module '@scrmux/sdk' {
         version?: string;
         description?: string;
         author?: string;
+        settings?: PluginSettingField[];
         /** 设为 'global' 时在启动阶段常驻挂载，不依赖 capabilities 握手，且断连时不被销毁 */
         scope?: 'session' | 'global';
         /** 商店展示用的彩色图标 URL 或 data:image/...（优先级高于 iconPath） */
@@ -224,6 +250,7 @@ declare module '@scrmux/sdk' {
 
         readonly ui: Readonly<{
             toast(message: string, duration?: number): void;
+            onConfigure(callback: () => void): () => void;
             /** 需要 'ui:toolbar' 权限 */
             addButton(options: ToolbarButtonOptions): HTMLButtonElement;
             /** 需要 'ui:toolbar' 权限 */
@@ -267,6 +294,9 @@ declare module '@scrmux/sdk' {
             set(key: string, value: unknown): void;
             /** 需要 'storage' 权限 */
             remove(key: string): void;
+            getAll(): Record<string, unknown>;
+            clear(): void;
+            onChange(callback: (event: PluginStorageChangeEvent) => void): () => void;
         }>;
 
         readonly i18n: Readonly<{
