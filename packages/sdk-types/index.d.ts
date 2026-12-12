@@ -162,6 +162,9 @@ declare module '@scrmux/sdk' {
             requestPointerLock(): void;
             exitPointerLock(): void;
             isPointerLocked(): boolean;
+            getSrStats(): { fps: number | null; outputResolution: { width: number; height: number } | undefined };
+            setSrStatsEnabled(enabled: boolean): void;
+            requestSrStats(): void;
         }>;
 
         readonly net: Readonly<{
@@ -215,6 +218,8 @@ declare module '@scrmux/sdk' {
             ): () => void;
             /** 发送原始二进制帧，需要 'net:raw' 权限 */
             sendRaw(packet: ArrayBuffer | ArrayBufferView, ordered?: boolean): void;
+            ping(timeoutMs?: number): Promise<number | null>;
+            getStats(): Promise<RTCStatsReport | null>;
         }>;
 
         readonly ui: Readonly<{
