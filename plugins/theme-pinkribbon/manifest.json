@@ -2,7 +2,7 @@
   "id": "scrmux.theme.pastel-lace-overlay",
   "name": "Pastel Lace Status Overlay",
   "version": "1.0.0",
-  "description": "Cream-pink ribbon and scalloped lace overlay with sticker-outlined NOW LOADING and NO SIGNAL indicators.",
+  "description": "Soft pastel ribbon & lace NOW LOADING / NO SIGNAL overlay.",
   "author": "scrmux",
   "scope": "global",
   "exclusiveSlot": "status-overlay",
