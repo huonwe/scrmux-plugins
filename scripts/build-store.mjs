@@ -145,6 +145,7 @@ async function buildStore() {
             match: manifest.match || {},
             permissions: manifest.permissions || [],
             settings: manifest.settings || [],
+            toolbarButtons: manifest.toolbarButtons || [],
             entryUrl,
             integrity,
         });
