@@ -1,0 +1,13 @@
+{
+  "id": "scrmux.theme.pastel-lace-overlay",
+  "name": "Pastel Lace Status Overlay",
+  "version": "1.0.0",
+  "description": "Cream-pink ribbon and scalloped lace overlay with sticker-outlined NOW LOADING and NO SIGNAL indicators.",
+  "author": "scrmux",
+  "scope": "global",
+  "category": "theme",
+  "tags": ["overlay", "pastel", "lace", "ribbon", "cute"],
+  "entry": "./index.js",
+  "permissions": ["ui:overlay"],
+  "icon": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='bg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%25' stop-color='%23fffafc'/><stop offset='100%25' stop-color='%23ffe0ec'/></linearGradient></defs><rect x='2' y='2' width='60' height='60' rx='16' fill='url(%23bg)' stroke='%23c8aeb2' stroke-width='2'/><g stroke='%23ffffff' stroke-width='5' stroke-linejoin='round'><path d='M28 33 L18 50 L24 47.5 L28 51 L31 35 Z'/><path d='M36 33 L46 50 L40 47.5 L36 51 L33 35 Z'/><path d='M30 29 L13 19 C10 17.5 8 20 8 24.5 V33.5 C8 38 10 40.5 13 39 L30 29 Z'/><path d='M34 29 L51 19 C54 17.5 56 20 56 24.5 V33.5 C56 38 54 40.5 51 39 L34 29 Z'/><rect x='27.5' y='24' width='9' height='10' rx='4.5'/></g><g stroke='%23b89a9e' stroke-width='2' stroke-linejoin='round'><path d='M28 33 L18 50 L24 47.5 L28 51 L31 35 Z' fill='%23ffd3e3'/><path d='M36 33 L46 50 L40 47.5 L36 51 L33 35 Z' fill='%23ffd3e3'/><path d='M30 29 L13 19 C10 17.5 8 20 8 24.5 V33.5 C8 38 10 40.5 13 39 L30 29 Z' fill='%23ffd3e3'/><path d='M34 29 L51 19 C54 17.5 56 20 56 24.5 V33.5 C56 38 54 40.5 51 39 L34 29 Z' fill='%23ffd3e3'/><path d='M25 29 L14 23.5 V34.5 Z' fill='%23ffebf2' stroke='none'/><path d='M39 29 L50 23.5 V34.5 Z' fill='%23ffebf2' stroke='none'/><rect x='27.5' y='24' width='9' height='10' rx='4.5' fill='%23fffcfe'/></g><path d='M14 9 L15.4 12.6 L19 14 L15.4 15.4 L14 19 L12.6 15.4 L9 14 L12.6 12.6 Z' fill='%23ffe28a' stroke='%23c5a898' stroke-width='1.1' stroke-linejoin='round'/><path d='M50 44 L51.1 46.9 L54 48 L51.1 49.1 L50 52 L48.9 49.1 L46 48 L48.9 46.9 Z' fill='%23ffe28a' stroke='%23c5a898' stroke-width='1.1' stroke-linejoin='round'/></svg>"
+}

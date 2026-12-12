@@ -285,6 +285,7 @@ export interface PluginContext {
         version?: string;
         description?: string;
         author?: string;
+        scope?: string;
         /** 自动激活条件（平台、远端能力与权限位掩码） */
         match?: PluginMatchRule;
         /** 插件运行所需的最小权限声明 */
