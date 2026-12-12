@@ -1,4 +1,4 @@
-// /static/capabilities/gamepad_gs.js
+// gamepad_gs.js
 import { definePlugin } from '@scrmux/sdk';
 
 // Moonlight / XInput button bitmasks

@@ -1,5 +1,8 @@
-import { definePlugin, INPUT_ACTION } from '@scrmux/sdk';
+import { definePlugin, INPUT_ACTION, PERMISSIONS } from '@scrmux/sdk';
 import styles from './style.css';
+
+const MACRO_BAR_ICON_PATH =
+    'M17.5 3C15.57 3 14 4.57 14 6.5V8h-4V6.5C10 4.57 8.43 3 6.5 3S3 4.57 3 6.5 4.57 10 6.5 10H8v4H6.5C4.57 14 3 15.57 3 17.5S4.57 21 6.5 21s3.5-1.57 3.5-3.5V16h4v1.5c0 1.93 1.57 3.5 3.5 3.5s3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5H16v-4h1.5c1.93 0 3.5-1.57 3.5-3.5S19.43 3 17.5 3zM10 14v-4h4v4h-4zm-3.5 5c-.83 0-1.5-.67-1.5-1.5S5.67 16 6.5 16H8v1.5c0 .83-.67 1.5-1.5 1.5zm0-11C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5V8H6.5zm11 8c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5V16h1.5zm0-8H16V6.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S18.33 8 17.5 8z';
 
 // 与 scrmux 后端对齐的 Android KeyCode 与 AMETA 掩码
 const KEY = {
@@ -46,35 +49,49 @@ export default definePlugin({
     version: '1.1.0',
     description: 'Floating customizable shortcut & key-combo bar for touchscreens and quick desktop actions.',
     author: 'scrmux-community',
+    iconPath: MACRO_BAR_ICON_PATH,
     match: {
         abilities: ['can_input'],
         platforms: ['linux', 'windows', 'android'],
         requiredPermissionMask: 0b010,
     },
-    permissions: ['input:keyboard', 'ui:toolbar', 'ui:overlay', 'storage'],
+    permissions: [
+        PERMISSIONS.INPUT_KEYBOARD,
+        PERMISSIONS.UI_TOOLBAR,
+        PERMISSIONS.UI_OVERLAY,
+        PERMISSIONS.STORAGE,
+    ],
+    toolbarButtons: [
+        {
+            id: 'communityMacroBarToggleBtn',
+            title: 'Macro Bar',
+            iconPath: MACRO_BAR_ICON_PATH,
+            toggle: true,
+        },
+    ],
     settings: [
         {
             key: 'defaultVisible',
-            label: '连接时默认展开',
-            description: '进入远程桌面会话时自动显示悬浮宏工具栏',
+            label: 'Show by Default on Connect',
+            description: 'Automatically expand the floating macro bar when a remote session starts.',
             type: 'boolean',
             default: false,
         },
         {
             key: 'dockPosition',
-            label: '悬浮栏位置',
-            description: '控制宏工具栏在画面中的停靠方向',
+            label: 'Dock Position',
+            description: 'Choose where the floating macro bar is anchored on the screen.',
             type: 'select',
             default: 'bottom',
             options: [
-                { label: '底部居中', value: 'bottom' },
-                { label: '顶部居中', value: 'top' },
+                { label: 'Bottom Center', value: 'bottom' },
+                { label: 'Top Center', value: 'top' },
             ],
         },
         {
             key: 'pressDurationMs',
-            label: '按键保持时长 (ms)',
-            description: '组合键按下到抬起的间隔时间，若部分应用/游戏未识别可适当调大',
+            label: 'Key Press Duration (ms)',
+            description: 'Hold duration between key-down and key-up events. Increase if some apps or games miss fast combos.',
             type: 'number',
             default: 25,
             min: 10,
@@ -83,8 +100,8 @@ export default definePlugin({
         },
         {
             key: 'showRemoveButtons',
-            label: '显示按键删除角标 (×)',
-            description: '关闭后可防止触屏操作时误删已配置的快捷键',
+            label: 'Show Remove Badges (×)',
+            description: 'Disable to prevent accidentally deleting configured shortcuts on touchscreens.',
             type: 'boolean',
             default: true,
         },
@@ -154,6 +171,7 @@ export default definePlugin({
             dock.hidden = !barVisible;
             if (!barVisible) dialog.hidden = true;
             toggleBtn.classList.toggle('active', barVisible);
+            toggleBtn.setAttribute('aria-pressed', String(barVisible));
         }
 
         // 依次按下所有键，按配置的 pressDurationMs 逆序抬起
@@ -247,11 +265,9 @@ export default definePlugin({
             { signal: ctx.signal }
         );
 
+        // 按 id 认领 manifest.toolbarButtons 中声明的按钮并绑定开关事件
         const toggleBtn = ctx.ui.addButton({
             id: 'communityMacroBarToggleBtn',
-            title: 'Macro Bar',
-            iconPath:
-                'M17.5 3C15.57 3 14 4.57 14 6.5V8h-4V6.5C10 4.57 8.43 3 6.5 3S3 4.57 3 6.5 4.57 10 6.5 10H8v4H6.5C4.57 14 3 15.57 3 17.5S4.57 21 6.5 21s3.5-1.57 3.5-3.5V16h4v1.5c0 1.93 1.57 3.5 3.5 3.5s3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5H16v-4h1.5c1.93 0 3.5-1.57 3.5-3.5S19.43 3 17.5 3zM10 14v-4h4v4h-4zm-3.5 5c-.83 0-1.5-.67-1.5-1.5S5.67 16 6.5 16H8v1.5c0 .83-.67 1.5-1.5 1.5zm0-11C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5V8H6.5zm11 8c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5V16h1.5zm0-8H16V6.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S18.33 8 17.5 8z',
             onClick: () => {
                 syncVisibility(!barVisible);
                 ctx.storage.set('visible', barVisible);
@@ -259,13 +275,12 @@ export default definePlugin({
         });
 
         applyDockPosition();
-        if (barVisible) toggleBtn.classList.add('active');
+        syncVisibility(barVisible);
         renderDock();
 
         // 响应插件商店齿轮设置弹窗中的实时修改与重置
         ctx.storage.onChange(({ key, newValue }) => {
             if (key === null) {
-                // 点击了“恢复默认”：还原所有设置与默认宏列表
                 pressDurationMs = 25;
                 showRemoveButtons = true;
                 dockPosition = 'bottom';
