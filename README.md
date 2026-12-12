@@ -13,7 +13,7 @@ scrmux-plugins/
 │       └── index.d.ts        # @scrmux/sdk type declarations for checkJs validation
 ├── plugins/                  # Plugin source directory (one subdirectory per plugin)
 │   └── <plugin-name>/
-│       ├── manifest.json     # Metadata, environment matching rules, and permissions
+│       ├── manifest.json     # Metadata, lifecycle scope, matching rules, and permissions
 │       └── index.js          # Plugin entry point (ESM)
 ├── scripts/
 │   └── build-store.mjs       # Bundles all plugins and generates dist/registry.json
@@ -99,6 +99,94 @@ export default definePlugin({
 
 ---
 
+## Building a Global Status Overlay Theme
+
+Plugins can customize the full-screen `NOW LOADING`, `STANDBY`, and `NO SIGNAL` screen overlays by combining three features:
+
+- **`scope: "global"`**: Mounts immediately on app startup (before session handshake) and persists across session disconnects (`teardownSession`) so `NO SIGNAL` screens remain visible.
+- **`exclusiveSlot: "status-overlay"`**: Ensures only one external theme plugin is active at a time in the Plugin Store; disabling or uninstalling all external themes automatically restores the host's built-in fallback overlay.
+- **`icon` (Data URI or Image URL)**: Displays a full-color thumbnail icon in the Plugin Store instead of a monochrome `iconPath`.
+
+### Example Theme `manifest.json`
+
+```json
+{
+  "id": "yourname.custom-status-overlay",
+  "name": "Custom Status Overlay",
+  "version": "1.0.0",
+  "description": "Custom NOW LOADING and NO SIGNAL screen overlay theme.",
+  "author": "yourname",
+  "category": "theme",
+  "scope": "global",
+  "exclusiveSlot": "status-overlay",
+  "tags": ["overlay", "theme", "loading"],
+  "icon": "data:image/svg+xml;utf8,<svg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231e1b2e'/><circle cx='32' cy='32' r='14' fill='%23ff9ec7'/></svg>",
+  "entry": "./index.js",
+  "permissions": ["ui:overlay"]
+}
+```
+
+### Example Theme `index.js`
+
+```javascript
+import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
+
+export default definePlugin({
+    id: 'yourname.custom-status-overlay',
+    name: 'Custom Status Overlay',
+    version: '1.0.0',
+    scope: 'global',
+    exclusiveSlot: 'status-overlay',
+    permissions: [PERMISSIONS.UI_OVERLAY],
+
+    setup(ctx) {
+        const layer = ctx.ui.createOverlay('custom-status-layer');
+        // Always start hidden so installing mid-stream never blocks an active video feed
+        layer.style.display = 'none';
+
+        let slotActive = false;
+
+        function renderSnapshot(snapshot) {
+            if (!slotActive || snapshot?.state === 'streaming') {
+                layer.style.display = 'none';
+                return;
+            }
+            layer.style.display = 'flex';
+            layer.textContent =
+                snapshot.state === 'loading'
+                    ? 'NOW LOADING...'
+                    : snapshot.state === 'no-signal'
+                      ? 'NO SIGNAL'
+                      : 'STANDBY';
+        }
+
+        const mode = ctx.input.registerMode(
+            'custom-theme',
+            {
+                onActivate() {
+                    slotActive = true;
+                    renderSnapshot(ctx.session.getState());
+                },
+                onDeactivate() {
+                    slotActive = false;
+                    layer.style.display = 'none';
+                },
+            },
+            'status-overlay'
+        );
+
+        // Take over the status-overlay slot immediately
+        mode.activate();
+
+        ctx.session.onStateChange((snapshot) => renderSnapshot(snapshot), {
+            immediate: true,
+        });
+    },
+});
+```
+
+---
+
 ## Local Build & Hot Debugging
 
 ### 1. Install Dependencies & Start Local Preview
@@ -122,9 +210,30 @@ npm run preview     # Start local static server (defaults to http://localhost:41
 
 ---
 
-## Manifest Specification & Environment Matching (`match`)
+## Manifest Specification
 
-The `match` object in `manifest.json` declares which remote environments your plugin supports. Leave an array empty or omit the field to allow all values for that dimension:
+### Core Fields
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | `string` | Yes | Globally unique plugin identifier (must not start with `scrmux.builtin.`) |
+| `name` | `string` | Yes | Human-readable display name shown in the Plugin Store |
+| `version` | `string` | Yes | Semantic version string (e.g., `"1.0.0"`) |
+| `entry` | `string` | Yes | Relative path to the ESM entry file (e.g., `"./index.js"`) |
+| `description` | `string` | No | Short summary displayed on the store card |
+| `author` | `string` | No | Author handle or organization name |
+| `category` | `string` | No | Store category (e.g., `"utilities"`, `"input"`, `"theme"`) |
+| `tags` | `string[]` | No | Searchable keywords for the Plugin Store |
+| `icon` | `string` | No | Full-color store icon (`https://`, relative path, or `data:image/...` URI). Takes precedence over `iconPath` |
+| `iconPath` | `string` | No | Monochrome 24×24 SVG `<path d="...">` string used when `icon` is omitted |
+| `scope` | `'session' \| 'global'` | No | Defaults to `'session'` (mounts after capability handshake, unmounts on disconnect). Set to `'global'` for persistent boot-time plugins |
+| `exclusiveSlot` | `string` | No | Mutual-exclusion group name (e.g., `"status-overlay"`). Enabling this plugin automatically disables other external plugins declaring the same `exclusiveSlot` |
+| `match` | `object` | No | Target environment capability rules (ignored when `scope` is `'global'`) |
+| `permissions` | `string[]` | No | Sandbox permissions requested by the plugin |
+
+### Environment Matching (`match`)
+
+The `match` object in `manifest.json` declares which remote environments a `session`-scoped plugin supports. Leave an array empty or omit the field to allow all values for that dimension:
 
 ```json
 "match": {
@@ -169,13 +278,14 @@ All APIs involving input injection, network packets, UI injection, and persisten
 
 The `ctx` object passed to `setup(ctx)` exposes the following namespaces:
 
-* **`ctx.ui`**: `toast(msg, duration)`, `addButton(opts)`, `addSeparator()`, `createOverlay(className)`, `injectStyle(cssText)`. All DOM nodes and stylesheets created through `ctx.ui` are tracked by the host and automatically removed when the plugin is disabled or uninstalled.
-* **`ctx.net`**: `sendMouse(...)`, `sendKeyboard(...)`, `sendTouch(...)`, `sendScroll(...)`, `sendRotate()`, `sendGamepad(...)`, `sendUHID(...)`, `getClipboard()`, `setClipboard(text, paste)`, `sendCustom(opcode, payload)`, `onCustomPacket(opcode, cb)`, `getCapabilities()`, `getProtocol()`, `getSessionId()`.
-* **`ctx.screen`**: `getRemoteCanvas()`, `getContainer()`, `normalizeCoords(clientX, clientY)`, `getVideoResolution()`, `requestFullscreen()`, `requestPointerLock()`, `exitPointerLock()`, `isPointerLocked()`.
-* **`ctx.input`**: `registerMode(modeId, { onActivate, onDeactivate }, slotName = 'pointer')`, `getActiveMode(slotName)`, `onSlotChange(slotName, listener)`. Coordinates mutually exclusive input modes (e.g., suspending default touch/mouse gestures while trackpad or virtual gamepad mode is active).
-* **`ctx.storage`**: `get(key, defaultValue)`, `set(key, value)`, `remove(key)` (automatically namespaced per `pluginId`).
-* **`ctx.services`**: `register(name, handler)`, `invoke(name, ...args)`, `has(name)`, `emit(event, payload)`, `on(event, listener)` (inter-plugin service and event bus).
-* **`ctx.i18n`**: `t(key, paramsOrFallback, fallback)` (access host translations with optional fallback strings).
+- **`ctx.ui`**: `toast(msg, duration)`, `addButton(opts)`, `addSeparator()`, `createOverlay(className)`, `injectStyle(cssText)`. All DOM nodes and stylesheets created through `ctx.ui` are tracked by the host and automatically removed when the plugin is disabled or uninstalled.
+- **`ctx.net`**: `sendMouse(...)`, `sendKeyboard(...)`, `sendTouch(...)`, `sendScroll(...)`, `sendRotate()`, `sendGamepad(...)`, `sendUHID(...)`, `getClipboard()`, `setClipboard(text, paste)`, `sendCustom(opcode, payload)`, `onCustomPacket(opcode, cb)`, `getCapabilities()`, `getProtocol()`, `getSessionId()`.
+- **`ctx.screen`**: `getRemoteCanvas()`, `getContainer()`, `normalizeCoords(clientX, clientY)`, `getVideoResolution()`, `requestFullscreen()`, `requestPointerLock()`, `exitPointerLock()`, `isPointerLocked()`.
+- **`ctx.input`**: `registerMode(modeId, { onActivate, onDeactivate }, slotName = 'pointer')`, `getActiveMode(slotName)`, `onSlotChange(slotName, listener)`. Coordinates mutually exclusive modes across named slots such as `'pointer'`, `'gamepad'`, and `'status-overlay'`.
+- **`ctx.session`**: `getState()`, `onStateChange(callback, { immediate: true })`, `getConfigValue(key)`, `getStreamWorker()` (requires `'screen:read'`). Tracks connection lifecycle transitions (`'idle' | 'loading' | 'streaming' | 'no-signal'`).
+- **`ctx.storage`**: `get(key, defaultValue)`, `set(key, value)`, `remove(key)` (automatically namespaced per `pluginId`).
+- **`ctx.services`**: `register(name, handler)`, `invoke(name, ...args)`, `has(name)`, `emit(event, payload)`, `on(event, listener)` (inter-plugin service and event bus).
+- **`ctx.i18n`**: `t(key, paramsOrFallback, fallback)` (access host translations with optional fallback strings).
 
 ---
 
@@ -183,4 +293,5 @@ The `ctx` object passed to `setup(ctx)` exposes the following namespaces:
 
 1. **Do not import host modules via relative paths:** Plugins are bundled independently. Aside from `@scrmux/sdk`, never import internal host paths such as `../screen.js` or `../connection.js`.
 2. **Ensure zero-leak hot-swapping:** Always pass `{ signal: ctx.signal }` to DOM event listeners and register custom cleanup logic via `ctx.onCleanup()` so toggling or uninstalling a plugin leaves no lingering listeners, timers, or DOM nodes.
-3. **Verify before opening a Pull Request:** Ensure `npm run typecheck && npm run build` completes with zero errors. Once merged into the default branch, GitHub Actions automatically builds and publishes the updated store registry.
+3. **Default overlays to hidden:** Overlay layers created via `ctx.ui.createOverlay()` should start hidden (`display: none` or `visibility: hidden`) and only become visible when their mode is active and the session is not in `'streaming'` state, preventing mid-session installs from obstructing the video stream.
+4. **Verify before opening a Pull Request:** Ensure `npm run typecheck && npm run build` completes with zero errors. Once merged into the default branch, GitHub Actions automatically builds and publishes the updated store registry.
