@@ -146,8 +146,8 @@ export default definePlugin({
     ],
 
     setup(ctx) {
-        const remoteCanvas = ctx.screen.getRemoteCanvas();
-        if (!remoteCanvas) return;
+        const surface = ctx.screen.getInputSurface();
+        if (!surface) return;
 
         let enabled = false;
         let mouseButtons = 0; // bit 0=左键, bit 1=右键, bit 2=中键
@@ -248,7 +248,7 @@ export default definePlugin({
         btn.setAttribute('aria-pressed', 'false');
 
         // 3. 画布与指针锁定事件监听（全部绑定 ctx.signal，卸载时自动销毁）
-        remoteCanvas.addEventListener(
+        surface.addEventListener(
             'mousedown',
             (event) => {
                 if (!enabled) return;
@@ -270,7 +270,7 @@ export default definePlugin({
             { signal: ctx.signal }
         );
 
-        remoteCanvas.addEventListener(
+        surface.addEventListener(
             'mouseup',
             (event) => {
                 if (!enabled) return;
@@ -286,7 +286,7 @@ export default definePlugin({
             { signal: ctx.signal }
         );
 
-        remoteCanvas.addEventListener(
+        surface.addEventListener(
             'mousemove',
             (event) => {
                 if (!enabled || !ctx.screen.isPointerLocked()) return;
@@ -297,7 +297,7 @@ export default definePlugin({
             { signal: ctx.signal }
         );
 
-        remoteCanvas.addEventListener(
+        surface.addEventListener(
             'contextmenu',
             (event) => {
                 if (enabled) {
@@ -308,7 +308,7 @@ export default definePlugin({
             { signal: ctx.signal }
         );
 
-        remoteCanvas.addEventListener(
+        surface.addEventListener(
             'wheel',
             (event) => {
                 if (!enabled) return;

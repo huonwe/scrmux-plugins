@@ -85,6 +85,7 @@ declare module '@scrmux/sdk' {
         UI_TOOLBAR_LAYOUT: 'ui:toolbar-layout'; // 供可视化布局编辑器插件读取和修改按钮序列
         UI_OVERLAY: 'ui:overlay';
         STORAGE: 'storage';
+        SYSTEM: 'system';
     }>;
 
     export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -245,9 +246,12 @@ declare module '@scrmux/sdk' {
         onCleanup(fn: () => void): void;
 
         readonly screen: Readonly<{
+            /** 需要 'screen:read' 权限 */
             getRemoteCanvas(): HTMLCanvasElement | null;
             /** 需要 'screen:read' 权限 */
             getSrCanvas(): HTMLCanvasElement | null;
+            /** 需要 'input:mouse' 或 'input:touch' 权限 */
+            getInputSurface(): HTMLElement | null;
             getContainer(): HTMLElement | null;
             getVideoResolution(): { width: number; height: number } | undefined;
             normalizeCoords(x: number, y: number): { x: number; y: number };
@@ -260,7 +264,9 @@ declare module '@scrmux/sdk' {
                 fps: number | null;
                 outputResolution: { width: number; height: number } | undefined;
             };
+            /** 需要 'screen:read' 权限 */
             setSrStatsEnabled(enabled: boolean): void;
+            /** 需要 'screen:read' 权限 */
             requestSrStats(): void;
         }>;
 
