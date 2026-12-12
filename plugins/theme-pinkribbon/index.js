@@ -357,7 +357,10 @@ export default definePlugin({
         let isUnmounting = false;
 
         function renderSnapshot(snapshot) {
-            if (!slotActive) return;
+            if (!slotActive) {
+                layer.classList.add('is-hidden');
+                return;
+            }
 
             const state = snapshot?.state || 'idle';
             const detail = snapshot?.detail || null;

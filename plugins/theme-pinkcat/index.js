@@ -330,6 +330,8 @@ export default definePlugin({
 
         const layer = ctx.ui.createOverlay('scrmux-kawaii-layer');
         layer.style.cssText = '';
+        // 1. 默认先隐藏，避免未激活或已处于 streaming 状态时遮挡画面
+        layer.classList.add('is-hidden');
 
         const sparkles = document.createElement('div');
         sparkles.className = 'scrmux-kawaii-sparkles';
@@ -377,7 +379,10 @@ export default definePlugin({
         let isUnmounting = false;
 
         function renderSnapshot(snapshot) {
-            if (!slotActive) return;
+            if (!slotActive) {
+                layer.classList.add('is-hidden');
+                return;
+            }
 
             const state = snapshot?.state || 'idle';
             const detail = snapshot?.detail || null;
