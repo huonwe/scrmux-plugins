@@ -219,30 +219,6 @@ function computeHatFromStick(dx, dy) {
 
 export default definePlugin({
     id: 'scrmux.official.gamepad-uhid',
-    name: 'Android UHID Virtual Gamepad',
-    version: '1.0.0',
-    description:
-        'Kernel-level UHID virtual gamepad with analog stick, 8-way hat switch, and full button layout for Android.',
-    author: 'scrmux',
-    iconPath: UHID_GAMEPAD_ICON_PATH,
-    match: {
-        abilities: ['can_input', 'can_uhid'],
-        platforms: ['android'],
-        requiredPermissionMask: 0b010, // PERMISSION_CONTROL
-    },
-    permissions: [
-        PERMISSIONS.INPUT_GAMEPAD,
-        PERMISSIONS.UI_TOOLBAR,
-        PERMISSIONS.UI_OVERLAY,
-    ],
-    toolbarButtons: [
-        {
-            id: 'uhidGamepadToggleBtn',
-            title: 'UHID Gamepad',
-            iconPath: UHID_GAMEPAD_ICON_PATH,
-            toggle: true,
-        },
-    ],
 
     setup(ctx) {
         const container = ctx.screen.getContainer();

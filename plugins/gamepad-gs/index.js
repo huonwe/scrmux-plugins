@@ -145,30 +145,6 @@ const GAMEPAD_CSS = `
 
 export default definePlugin({
     id: 'scrmux.official.gamepad-gs',
-    name: 'GameStream Virtual & Physical Gamepad',
-    version: '1.0.0',
-    description:
-        'XInput gamepad emulation supporting both on-screen virtual controls and physical Web Gamepad API controllers.',
-    author: 'scrmux',
-    iconPath: GAMEPAD_ICON_PATH,
-    match: {
-        abilities: ['can_input'],
-        platforms: ['windows'],
-        requiredPermissionMask: 0b010, // PERMISSION_CONTROL
-    },
-    permissions: [
-        PERMISSIONS.INPUT_GAMEPAD,
-        PERMISSIONS.UI_TOOLBAR,
-        PERMISSIONS.UI_OVERLAY,
-    ],
-    toolbarButtons: [
-        {
-            id: 'gamestreamGamepadToggleBtn',
-            title: 'Gamepad',
-            iconPath: GAMEPAD_ICON_PATH,
-            toggle: true,
-        },
-    ],
 
     setup(ctx) {
         let enabled = false;

@@ -1,4 +1,4 @@
-import { definePlugin, INPUT_ACTION, PERMISSIONS } from '@scrmux/sdk';
+import { definePlugin, INPUT_ACTION } from '@scrmux/sdk';
 import styles from './style.css';
 
 const MACRO_BAR_ICON_PATH =
@@ -45,67 +45,6 @@ const DEFAULT_ANDROID_MACROS = [
 
 export default definePlugin({
     id: 'community.macro-bar',
-    name: 'On-Screen Macro Bar',
-    version: '1.1.0',
-    description: 'Floating customizable shortcut & key-combo bar for touchscreens and quick desktop actions.',
-    author: 'scrmux-community',
-    iconPath: MACRO_BAR_ICON_PATH,
-    match: {
-        abilities: ['can_input'],
-        platforms: ['linux', 'windows', 'android'],
-        requiredPermissionMask: 0b010,
-    },
-    permissions: [
-        PERMISSIONS.INPUT_KEYBOARD,
-        PERMISSIONS.UI_TOOLBAR,
-        PERMISSIONS.UI_OVERLAY,
-        PERMISSIONS.STORAGE,
-    ],
-    toolbarButtons: [
-        {
-            id: 'communityMacroBarToggleBtn',
-            title: 'Macro Bar',
-            iconPath: MACRO_BAR_ICON_PATH,
-            toggle: true,
-        },
-    ],
-    settings: [
-        {
-            key: 'defaultVisible',
-            label: 'Show by Default on Connect',
-            description: 'Automatically expand the floating macro bar when a remote session starts.',
-            type: 'boolean',
-            default: false,
-        },
-        {
-            key: 'dockPosition',
-            label: 'Dock Position',
-            description: 'Choose where the floating macro bar is anchored on the screen.',
-            type: 'select',
-            default: 'bottom',
-            options: [
-                { label: 'Bottom Center', value: 'bottom' },
-                { label: 'Top Center', value: 'top' },
-            ],
-        },
-        {
-            key: 'pressDurationMs',
-            label: 'Key Press Duration (ms)',
-            description: 'Hold duration between key-down and key-up events. Increase if some apps or games miss fast combos.',
-            type: 'number',
-            default: 25,
-            min: 10,
-            max: 500,
-            step: 5,
-        },
-        {
-            key: 'showRemoveButtons',
-            label: 'Show Remove Badges (×)',
-            description: 'Disable to prevent accidentally deleting configured shortcuts on touchscreens.',
-            type: 'boolean',
-            default: true,
-        },
-    ],
 
     setup(ctx) {
         const isAndroid = Boolean(ctx.net.getCapabilities()?.isAndroid());

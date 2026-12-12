@@ -278,12 +278,6 @@ function createBowSvg(className, fillHex, innerHex, withTails = false) {
 
 export default definePlugin({
     id: 'scrmux.theme.pastel-lace-overlay',
-    name: 'Pastel Lace Status Overlay',
-    version: '1.0.0',
-    description: 'Soft pastel ribbon & lace NOW LOADING / NO SIGNAL overlay.',
-    author: 'scrmux',
-    scope: 'global',
-    permissions: ['ui:overlay'],
 
     setup(ctx) {
         ctx.ui.injectStyle(PASTEL_LACE_CSS);

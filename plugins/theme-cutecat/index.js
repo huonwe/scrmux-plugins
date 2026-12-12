@@ -318,12 +318,6 @@ const NEKO_MASCOT_SVG = `
 
 export default definePlugin({
     id: 'scrmux.theme.cutecat-overlay',
-    name: 'Cute Cat Status Overlay',
-    version: '1.0.0',
-    description: 'Cute neko-monitor NOW LOADING and NO SIGNAL overlay for connection states.',
-    author: 'scrmux',
-    scope: 'global',
-    permissions: ['ui:overlay'],
 
     setup(ctx) {
         ctx.ui.injectStyle(CUTECAT_OVERLAY_CSS);

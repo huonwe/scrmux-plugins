@@ -154,29 +154,6 @@ function createUHIDKeyboardDestroyPacket() {
 
 export default definePlugin({
     id: 'scrmux.official.keyboard-uhid',
-    name: 'Android UHID Virtual Keyboard',
-    version: '1.0.0',
-    description:
-        'Kernel-level UHID HID keyboard forwarding for Android with full modifier and F1-F12 support.',
-    author: 'scrmux',
-    iconPath: UHID_KEYBOARD_ICON_PATH,
-    match: {
-        abilities: ['can_input', 'can_uhid'],
-        platforms: ['android'],
-        requiredPermissionMask: 0b010, // PERMISSION_CONTROL
-    },
-    permissions: [
-        PERMISSIONS.INPUT_KEYBOARD,
-        PERMISSIONS.UI_TOOLBAR,
-    ],
-    toolbarButtons: [
-        {
-            id: 'uhidKeyboardToggleBtn',
-            title: 'UHID Keyboard',
-            iconPath: UHID_KEYBOARD_ICON_PATH,
-            toggle: true,
-        },
-    ],
 
     setup(ctx) {
         let enabled = false;

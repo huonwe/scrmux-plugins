@@ -121,29 +121,6 @@ function createUHIDDestroyPacket(deviceID = UHID_DEVICE_ID) {
 
 export default definePlugin({
     id: 'scrmux.official.mouse-uhid',
-    name: 'Android UHID Virtual Mouse',
-    version: '1.0.0',
-    description:
-        'Kernel-level UHID relative mouse with Pointer Lock, multi-button clicks, and wheel forwarding for Android.',
-    author: 'scrmux',
-    iconPath: UHID_MOUSE_ICON_PATH,
-    match: {
-        abilities: ['can_input', 'can_uhid'],
-        platforms: ['android'],
-        requiredPermissionMask: 0b010, // PERMISSION_CONTROL
-    },
-    permissions: [
-        PERMISSIONS.INPUT_MOUSE,
-        PERMISSIONS.UI_TOOLBAR,
-    ],
-    toolbarButtons: [
-        {
-            id: 'uhidToggleBtn',
-            title: 'UHID Mouse',
-            iconPath: UHID_MOUSE_ICON_PATH,
-            toggle: true,
-        },
-    ],
 
     setup(ctx) {
         const surface = ctx.screen.getInputSurface();
