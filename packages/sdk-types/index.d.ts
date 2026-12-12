@@ -56,12 +56,12 @@ declare module '@scrmux/sdk' {
     export type StorageGetResult<T> = [T] extends [null | undefined]
         ? unknown
         : T extends string
-          ? string
-          : T extends number
-            ? number
-            : T extends boolean
-              ? boolean
-              : T;
+        ? string
+        : T extends number
+        ? number
+        : T extends boolean
+        ? boolean
+        : T;
 
     export type SessionLifecycleState = 'idle' | 'loading' | 'streaming' | 'no-signal';
 
@@ -82,6 +82,7 @@ declare module '@scrmux/sdk' {
         NET_RAW: 'net:raw';
         SCREEN_READ: 'screen:read';
         UI_TOOLBAR: 'ui:toolbar';
+        UI_TOOLBAR_LAYOUT: 'ui:toolbar-layout'; // 供可视化布局编辑器插件读取和修改按钮序列
         UI_OVERLAY: 'ui:overlay';
         STORAGE: 'storage';
     }>;
@@ -145,6 +146,16 @@ declare module '@scrmux/sdk' {
         requiredPermissionMask?: number;
     }
 
+    export interface ToolbarButtonManifestItem {
+        id: string;
+        title: string;
+        titleKey?: string;
+        iconPath?: string;
+        icon?: string;
+        toggle?: boolean;
+    }
+
+
     export interface PluginManifest {
         id: string;
         name?: string;
@@ -160,9 +171,11 @@ declare module '@scrmux/sdk' {
         icon?: string;
         /** 商店展示用的单色 24x24 SVG path 数据（无 icon 时作为兜底） */
         iconPath?: string;
+        toolbarButtons?: ToolbarButtonManifestItem[];
         match?: PluginMatchRule;
         permissions?: PermissionName[];
     }
+
 
     export interface GamepadStatePayload {
         controllerNumber?: number;
@@ -195,14 +208,32 @@ declare module '@scrmux/sdk' {
     }
 
     export interface ToolbarButtonOptions {
-        id?: string;
-        title: string;
-        /** 彩色图标 URL 或 data:image/... */
+        id: string;
+        title?: string;
+        titleKey?: string;
         icon?: string;
-        /** SVG <path d="..."> 路径字符串 */
         iconPath?: string;
+        toggle?: boolean;
         className?: string;
         onClick?: (event: MouseEvent) => void;
+    }
+    export type ToolbarToken =
+        | `${string}:${string}` // 按钮: "<pluginId>:<buttonId>"
+        | `sep:${string}`       // 普通分隔符: "sep:<uid>"
+        | `fold:${string}`;     // 可折叠分隔符: "fold:<uid>"
+
+    export interface ToolbarLayoutEntry {
+        token: ToolbarToken;
+        kind: 'button' | 'separator' | 'fold';
+        pluginId?: string;
+        buttonId?: string;
+        title?: string;
+        iconPath?: string;
+        icon?: string;
+        toggle?: boolean;
+        isSystem?: boolean;
+        mounted?: boolean;
+        expanded?: boolean;
     }
 
     export interface PluginContext {
@@ -294,12 +325,15 @@ declare module '@scrmux/sdk' {
             onConfigure(callback: () => void): () => void;
             /** 需要 'ui:toolbar' 权限 */
             addButton(options: ToolbarButtonOptions): HTMLButtonElement;
-            /** 需要 'ui:toolbar' 权限 */
-            addSeparator(): HTMLDivElement;
             /** 在视频画面上方创建覆盖层容器（默认 pointer-events: none），需要 'ui:overlay' 权限 */
             createOverlay(className?: string): HTMLDivElement;
             /** 注入作用域样式表，卸载时自动移除 */
             injectStyle(cssText: string): HTMLStyleElement;
+
+            /** 以下三个方法需要 'ui:toolbar-layout' 权限（供布局编辑器插件使用） */
+            getToolbarLayout(): ToolbarLayoutEntry[];
+            setToolbarLayout(tokens: ToolbarToken[]): void;
+            resetToolbarLayout(): void;
         }>;
 
         readonly input: Readonly<{
