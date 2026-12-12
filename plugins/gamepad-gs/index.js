@@ -1,5 +1,8 @@
-// gamepad_gs.js
-import { definePlugin } from '@scrmux/sdk';
+// index.js
+import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
+
+const GAMEPAD_ICON_PATH =
+    'M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z';
 
 // Moonlight / XInput button bitmasks
 const GS_BTN = Object.freeze({
@@ -144,14 +147,28 @@ export default definePlugin({
     id: 'scrmux.official.gamepad-gs',
     name: 'GameStream Virtual & Physical Gamepad',
     version: '1.0.0',
-    description: 'XInput gamepad emulation supporting both on-screen virtual controls and physical Web Gamepad API controllers.',
+    description:
+        'XInput gamepad emulation supporting both on-screen virtual controls and physical Web Gamepad API controllers.',
     author: 'scrmux',
+    iconPath: GAMEPAD_ICON_PATH,
     match: {
         abilities: ['can_input'],
         platforms: ['windows'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },
-    permissions: ['input:gamepad', 'ui:toolbar', 'ui:overlay'],
+    permissions: [
+        PERMISSIONS.INPUT_GAMEPAD,
+        PERMISSIONS.UI_TOOLBAR,
+        PERMISSIONS.UI_OVERLAY,
+    ],
+    toolbarButtons: [
+        {
+            id: 'gamestreamGamepadToggleBtn',
+            title: 'Gamepad',
+            iconPath: GAMEPAD_ICON_PATH,
+            toggle: true,
+        },
+    ],
 
     setup(ctx) {
         let enabled = false;
@@ -474,6 +491,7 @@ export default definePlugin({
                 onActivate() {
                     enabled = true;
                     btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
                     padState.activeMask = 0x01;
                     resetInputsToNeutral(false);
 
@@ -488,6 +506,7 @@ export default definePlugin({
                     if (!enabled) return;
                     enabled = false;
                     btn.classList.remove('active');
+                    btn.setAttribute('aria-pressed', 'false');
                     stopPhysicalPolling();
                     resetInputsToNeutral(false);
                     if (overlayRoot) {
@@ -504,17 +523,13 @@ export default definePlugin({
             if (!overlayRoot) buildVirtualGamepadOverlay();
             overlayRoot.hidden = !visible;
         });
-        // 对于其他插件，想要隐藏虚拟手柄按钮:
-        // ctx.services.invoke('gamepad:setVirtualOverlayVisible', false);
 
-        // 3. 工具栏开关按钮
+        // 3. 按 id 认领 manifest.toolbarButtons 中声明的按钮并绑定切换事件
         const btn = ctx.ui.addButton({
             id: 'gamestreamGamepadToggleBtn',
-            title: 'Gamepad',
-            iconPath:
-                'M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
             onClick: () => gamepadMode.toggle(),
         });
+        btn.setAttribute('aria-pressed', 'false');
 
         // 切后台或失焦时自动归中摇杆与按键，防止持续漂移
         window.addEventListener('blur', () => resetInputsToNeutral(true), { signal: ctx.signal });

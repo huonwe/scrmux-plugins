@@ -1,5 +1,8 @@
-// /static/capabilities/gamepad_uhid.js
-import { definePlugin } from '@scrmux/sdk';
+// index.js
+import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
+
+const UHID_GAMEPAD_ICON_PATH =
+    'M21 6H3c-1.1 0-1.99.9-1.99 2L1 16c0 1.1.9 2 2 2h18c1.1 0 1.99-.9 1.99-2V8c0-1.1-.89-2-1.99-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 12 15.5 12s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z';
 
 // --- 1. UHID 协议常量与 HID 报告描述符 ---
 
@@ -218,14 +221,28 @@ export default definePlugin({
     id: 'scrmux.official.gamepad-uhid',
     name: 'Android UHID Virtual Gamepad',
     version: '1.0.0',
-    description: 'Kernel-level UHID virtual gamepad with analog stick, 8-way hat switch, and full button layout for Android.',
+    description:
+        'Kernel-level UHID virtual gamepad with analog stick, 8-way hat switch, and full button layout for Android.',
     author: 'scrmux',
+    iconPath: UHID_GAMEPAD_ICON_PATH,
     match: {
         abilities: ['can_input', 'can_uhid'],
         platforms: ['android'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },
-    permissions: ['input:gamepad', 'ui:toolbar', 'ui:overlay'],
+    permissions: [
+        PERMISSIONS.INPUT_GAMEPAD,
+        PERMISSIONS.UI_TOOLBAR,
+        PERMISSIONS.UI_OVERLAY,
+    ],
+    toolbarButtons: [
+        {
+            id: 'uhidGamepadToggleBtn',
+            title: 'UHID Gamepad',
+            iconPath: UHID_GAMEPAD_ICON_PATH,
+            toggle: true,
+        },
+    ],
 
     setup(ctx) {
         const container = ctx.screen.getContainer();
@@ -390,7 +407,6 @@ export default definePlugin({
                 sendGamepadReport();
             }
 
-            // 所有全局与局部事件均绑定 ctx.signal，卸载时自动销毁（修复原版 document 监听泄漏）
             base.addEventListener('mousedown', start, { signal: ctx.signal });
             document.addEventListener('mousemove', move, { signal: ctx.signal });
             document.addEventListener('mouseup', end, { signal: ctx.signal });
@@ -491,6 +507,7 @@ export default definePlugin({
                 onActivate() {
                     enabled = true;
                     btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
                     initUHIDDevice();
                     resetNeutralState(false);
 
@@ -502,6 +519,7 @@ export default definePlugin({
                     resetNeutralState(false);
                     enabled = false;
                     btn.classList.remove('active');
+                    btn.setAttribute('aria-pressed', 'false');
                     if (overlayRoot) {
                         overlayRoot.hidden = true;
                     }
@@ -511,16 +529,14 @@ export default definePlugin({
             'gamepad'
         );
 
-        // 2. 工具栏开关按钮
+        // 2. 按 id 认领 manifest.toolbarButtons 中声明的按钮并绑定切换事件
         const btn = ctx.ui.addButton({
             id: 'uhidGamepadToggleBtn',
-            title: 'UHID Gamepad',
-            iconPath:
-                'M21 6H3c-1.1 0-1.99.9-1.99 2L1 16c0 1.1.9 2 2 2h18c1.1 0 1.99-.9 1.99-2V8c0-1.1-.89-2-1.99-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 12 15.5 12s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
             onClick: () => gamepadMode.toggle(),
         });
+        btn.setAttribute('aria-pressed', 'false');
 
-        // 切后台或窗口失焦时归中摇杆与按键，防止字符持续跑偏
+        // 切后台或窗口失焦时归中摇杆与按键，防止持续跑偏
         window.addEventListener('blur', () => resetNeutralState(true), { signal: ctx.signal });
         document.addEventListener(
             'visibilitychange',

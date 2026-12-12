@@ -1,5 +1,8 @@
-// /static/capabilities/mouse_uhid.js
+// index.js
 import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
+
+const UHID_MOUSE_ICON_PATH =
+    'M13 1.07V9h7c0-4.08-3.05-7.44-7-7.93zM4 15c0 4.42 3.58 8 8 8s8-3.58 8-8v-4H4v4zm7-13.93C7.05 1.56 4 4.92 4 9h7V1.07z';
 
 const SC_CONTROL_MSG_TYPE_UHID_CREATE = 12;
 const SC_CONTROL_MSG_TYPE_UHID_INPUT = 13;
@@ -120,14 +123,27 @@ export default definePlugin({
     id: 'scrmux.official.mouse-uhid',
     name: 'Android UHID Virtual Mouse',
     version: '1.0.0',
-    description: 'Kernel-level UHID relative mouse with Pointer Lock, multi-button clicks, and wheel forwarding for Android.',
+    description:
+        'Kernel-level UHID relative mouse with Pointer Lock, multi-button clicks, and wheel forwarding for Android.',
     author: 'scrmux',
+    iconPath: UHID_MOUSE_ICON_PATH,
     match: {
         abilities: ['can_input', 'can_uhid'],
         platforms: ['android'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },
-    permissions: ['input:mouse', 'ui:toolbar'],
+    permissions: [
+        PERMISSIONS.INPUT_MOUSE,
+        PERMISSIONS.UI_TOOLBAR,
+    ],
+    toolbarButtons: [
+        {
+            id: 'uhidToggleBtn',
+            title: 'UHID Mouse',
+            iconPath: UHID_MOUSE_ICON_PATH,
+            toggle: true,
+        },
+    ],
 
     setup(ctx) {
         const remoteCanvas = ctx.screen.getRemoteCanvas();
@@ -196,13 +212,14 @@ export default definePlugin({
             }
         }
 
-        // 1. 注册到 'mouse' 互斥槽位（激活时自动通知 touch.js 与 scroll.js 让出鼠标/滚轮控制权）
+        // 1. 注册到 'pointer' 互斥槽位（激活时自动通知 touch 与 scroll 让出鼠标/滚轮控制权）
         const uhidMouseMode = ctx.input.registerMode(
             'uhid',
             {
                 onActivate() {
                     enabled = true;
                     btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
                     resetMovementAndButtons(false);
                     sendUHID(createUHIDDestroyPacket());
                     sendUHID(createUHIDCreatePacket());
@@ -213,6 +230,7 @@ export default definePlugin({
                     resetMovementAndButtons(false);
                     enabled = false;
                     btn.classList.remove('active');
+                    btn.setAttribute('aria-pressed', 'false');
                     sendUHID(createUHIDDestroyPacket());
                     if (ctx.screen.isPointerLocked()) {
                         ctx.screen.exitPointerLock();
@@ -222,15 +240,12 @@ export default definePlugin({
             'pointer'
         );
 
-        // 2. 工具栏分隔符与开关按钮（卸载时由 ctx.ui 自动移除）
-        ctx.ui.addSeparator();
+        // 2. 按 id 认领 manifest.toolbarButtons 中声明的按钮并绑定切换事件
         const btn = ctx.ui.addButton({
             id: 'uhidToggleBtn',
-            title: 'UHID Mouse',
-            iconPath:
-                'M13 1.07V9h7c0-4.08-3.05-7.44-7-7.93zM4 15c0 4.42 3.58 8 8 8s8-3.58 8-8v-4H4v4zm7-13.93C7.05 1.56 4 4.92 4 9h7V1.07z',
             onClick: () => uhidMouseMode.toggle(),
         });
+        btn.setAttribute('aria-pressed', 'false');
 
         // 3. 画布与指针锁定事件监听（全部绑定 ctx.signal，卸载时自动销毁）
         remoteCanvas.addEventListener(

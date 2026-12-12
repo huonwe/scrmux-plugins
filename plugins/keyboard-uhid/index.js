@@ -1,5 +1,8 @@
-// /static/capabilities/keyboard_uhid.js
+// index.js
 import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
+
+const UHID_KEYBOARD_ICON_PATH =
+    'M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z';
 
 const UHID_KEYBOARD_MSG_CREATE = 12;
 const UHID_KEYBOARD_MSG_INPUT = 13;
@@ -153,14 +156,27 @@ export default definePlugin({
     id: 'scrmux.official.keyboard-uhid',
     name: 'Android UHID Virtual Keyboard',
     version: '1.0.0',
-    description: 'Kernel-level UHID HID keyboard forwarding for Android with full modifier and F1-F12 support.',
+    description:
+        'Kernel-level UHID HID keyboard forwarding for Android with full modifier and F1-F12 support.',
     author: 'scrmux',
+    iconPath: UHID_KEYBOARD_ICON_PATH,
     match: {
         abilities: ['can_input', 'can_uhid'],
         platforms: ['android'],
         requiredPermissionMask: 0b010, // PERMISSION_CONTROL
     },
-    permissions: ['input:keyboard', 'ui:toolbar'],
+    permissions: [
+        PERMISSIONS.INPUT_KEYBOARD,
+        PERMISSIONS.UI_TOOLBAR,
+    ],
+    toolbarButtons: [
+        {
+            id: 'uhidKeyboardToggleBtn',
+            title: 'UHID Keyboard',
+            iconPath: UHID_KEYBOARD_ICON_PATH,
+            toggle: true,
+        },
+    ],
 
     setup(ctx) {
         let enabled = false;
@@ -193,6 +209,7 @@ export default definePlugin({
                 onActivate() {
                     enabled = true;
                     btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
                     releaseAllKeys(false);
                     sendUHID(createUHIDKeyboardDestroyPacket());
                     sendUHID(createUHIDKeyboardCreatePacket());
@@ -202,20 +219,19 @@ export default definePlugin({
                     releaseAllKeys(true);
                     enabled = false;
                     btn.classList.remove('active');
+                    btn.setAttribute('aria-pressed', 'false');
                     sendUHID(createUHIDKeyboardDestroyPacket());
                 },
             },
             'keyboard'
         );
 
-        // 2. 工具栏开关按钮（卸载时由 ctx.ui 自动移除）
+        // 2. 按 id 认领 manifest.toolbarButtons 中声明的按钮并绑定切换事件
         const btn = ctx.ui.addButton({
             id: 'uhidKeyboardToggleBtn',
-            title: 'UHID Keyboard',
-            iconPath:
-                'M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
             onClick: () => uhidKeyboardMode.toggle(),
         });
+        btn.setAttribute('aria-pressed', 'false');
 
         // 3. 全局按键与焦点事件监听（绑定 ctx.signal，禁用或卸载时自动销毁）
         document.addEventListener(
