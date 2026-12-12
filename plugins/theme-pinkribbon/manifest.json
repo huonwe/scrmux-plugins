@@ -5,6 +5,7 @@
   "description": "Cream-pink ribbon and scalloped lace overlay with sticker-outlined NOW LOADING and NO SIGNAL indicators.",
   "author": "scrmux",
   "scope": "global",
+  "exclusiveSlot": "status-overlay",
   "category": "theme",
   "tags": ["overlay", "pastel", "lace", "ribbon", "cute"],
   "entry": "./index.js",

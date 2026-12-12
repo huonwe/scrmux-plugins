@@ -5,6 +5,7 @@
   "description": "Soft dark-purple neko-monitor overlay with animated expressions for NOW LOADING, STANDBY, and NO SIGNAL states.",
   "author": "scrmux",
   "scope": "global",
+  "exclusiveSlot": "status-overlay",
   "category": "theme",
   "tags": ["overlay", "cute", "dark", "cat", "loading"],
   "entry": "./index.js",

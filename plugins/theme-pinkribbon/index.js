@@ -403,20 +403,11 @@ export default definePlugin({
             'status-overlay'
         );
 
-        if (!ctx.input.getActiveMode('status-overlay')) {
-            overlayMode.activate();
-        }
-
-        ctx.input.onSlotChange('status-overlay', (activeFullId) => {
-            if (!activeFullId && !isUnmounting) {
-                overlayMode.activate();
-            }
-        });
+        // 外部主题直接抢占激活权，覆盖内置默认层
+        overlayMode.activate();
 
         ctx.session.onStateChange(
-            (snapshot) => {
-                renderSnapshot(snapshot);
-            },
+            (snapshot) => renderSnapshot(snapshot),
             { immediate: true }
         );
 
