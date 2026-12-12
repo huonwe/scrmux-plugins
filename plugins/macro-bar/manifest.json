@@ -29,5 +29,81 @@
     "ui:toolbar",
     "ui:overlay",
     "storage"
-  ]
+  ],
+  "settings": {
+    "id": "community.macro-bar",
+    "name": "On-Screen Macro Bar",
+    "version": "1.1.0",
+    "description": "Floating customizable shortcut & key-combo bar for touchscreens and quick desktop actions.",
+    "author": "scrmux-community",
+    "category": "input",
+    "tags": [
+      "macro",
+      "keyboard",
+      "shortcut",
+      "touch"
+    ],
+    "iconPath": "M17.5 3C15.57 3 14 4.57 14 6.5V8h-4V6.5C10 4.57 8.43 3 6.5 3S3 4.57 3 6.5 4.57 10 6.5 10H8v4H6.5C4.57 14 3 15.57 3 17.5S4.57 21 6.5 21s3.5-1.57 3.5-3.5V16h4v1.5c0 1.93 1.57 3.5 3.5 3.5s3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5H16v-4h1.5c1.93 0 3.5-1.57 3.5-3.5S19.43 3 17.5 3zM10 14v-4h4v4h-4zm-3.5 5c-.83 0-1.5-.67-1.5-1.5S5.67 16 6.5 16H8v1.5c0 .83-.67 1.5-1.5 1.5zm0-11C5.67 8 5 7.33 5 6.5S5.67 5 6.5 5 8 5.67 8 6.5V8H6.5zm11 8c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5V16h1.5zm0-8H16V6.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S18.33 8 17.5 8z",
+    "entry": "./index.js",
+    "match": {
+      "abilities": [
+        "can_input"
+      ],
+      "platforms": [
+        "linux",
+        "windows",
+        "android"
+      ],
+      "requiredPermissionMask": 2
+    },
+    "permissions": [
+      "input:keyboard",
+      "ui:toolbar",
+      "ui:overlay",
+      "storage"
+    ],
+    "settings": [
+      {
+        "key": "defaultVisible",
+        "label": "连接时默认展开",
+        "description": "进入远程桌面会话时自动显示悬浮宏工具栏",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "dockPosition",
+        "label": "悬浮栏位置",
+        "description": "控制宏工具栏在画面中的停靠方向",
+        "type": "select",
+        "default": "bottom",
+        "options": [
+          {
+            "label": "底部居中",
+            "value": "bottom"
+          },
+          {
+            "label": "顶部居中",
+            "value": "top"
+          }
+        ]
+      },
+      {
+        "key": "pressDurationMs",
+        "label": "按键保持时长 (ms)",
+        "description": "组合键按下到抬起的间隔时间，若部分应用/游戏未识别可适当调大",
+        "type": "number",
+        "default": 25,
+        "min": 10,
+        "max": 500,
+        "step": 5
+      },
+      {
+        "key": "showRemoveButtons",
+        "label": "显示按键删除角标 (×)",
+        "description": "关闭后可防止触屏操作时误删已配置的快捷键",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  }
 }

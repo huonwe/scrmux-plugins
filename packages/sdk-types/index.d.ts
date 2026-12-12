@@ -52,28 +52,23 @@ declare module '@scrmux/sdk' {
         data: Record<string, unknown>;
     }
 
+    /** 将 defaultValue 的字面量类型展宽为基础类型，同时对 null/undefined 回退为 unknown */
+    export type StorageGetResult<T> = [T] extends [null | undefined]
+        ? unknown
+        : T extends string
+          ? string
+          : T extends number
+            ? number
+            : T extends boolean
+              ? boolean
+              : T;
+
     export type SessionLifecycleState = 'idle' | 'loading' | 'streaming' | 'no-signal';
 
     export interface SessionStateSnapshot {
         state: SessionLifecycleState;
         detail: Record<string, any> | null;
         updatedAt: number;
-    }
-    export interface PluginManifest {
-        id: string;
-        name?: string;
-        version?: string;
-        description?: string;
-        author?: string;
-        settings?: PluginSettingField[];
-        /** 设为 'global' 时在启动阶段常驻挂载，不依赖 capabilities 握手，且断连时不被销毁 */
-        scope?: 'session' | 'global';
-        /** 商店展示用的彩色图标 URL 或 data:image/...（优先级高于 iconPath） */
-        icon?: string;
-        /** 商店展示用的单色 24x24 SVG path 数据（无 icon 时作为兜底） */
-        iconPath?: string;
-        match?: PluginMatchRule;
-        permissions?: PermissionName[];
     }
 
     export const PERMISSIONS: Readonly<{
@@ -93,7 +88,16 @@ declare module '@scrmux/sdk' {
 
     export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
     export type InputActionValue = (typeof INPUT_ACTION)[keyof typeof INPUT_ACTION];
-    export type TargetPlatform = 'linux' | 'windows' | 'android' | 'other';
+
+    export type TargetPlatform = 'android' | 'linux' | 'windows' | 'macos' | 'other';
+    export type RemoteAbilityName =
+        | 'can_clipboard'
+        | 'can_uhid'
+        | 'can_input'
+        | 'can_audio'
+        | 'can_video'
+        | 'can_shell';
+    export type RemoteProtocolName = 'scrcpy' | 'sunshine' | 'gamestream' | 'vnc' | 'other';
 
     export class PluginPermissionError extends Error {
         readonly pluginId: string;
@@ -101,32 +105,63 @@ declare module '@scrmux/sdk' {
         constructor(pluginId: string, permission: PermissionName, action: string);
     }
 
-    export interface RemoteCapabilities {
-        canVideo?: Function;
-        canAudio?: Function;
-        canInput?: Function;
-        canClipboard?: Function;
-        canUhid?: Function;
-        isLinux?: Function;
-        isWindows?: Function;
-        isAndroid?: Function;
-        isPlatformOther?: Function;
-        IsProtocolScrcpy?: Function;
-        isProtocolSunshine?: Function;
-        isProtocolGamestream?: Function;
-        isProtocolVnc?: Function;
-        isProtocolOther?: Function;
+    export interface DriverCaps {
+        abilities: number;
+        platform: number;
+        protocol: number;
+    }
 
-        [key: string]: unknown;
+    export interface RemoteCapabilities {
+        readonly caps: DriverCaps;
+        isAndroid(): boolean;
+        isLinux(): boolean;
+        isWindows(): boolean;
+        isMacOS(): boolean;
+        isPlatformOther(): boolean;
+        canClipboard(): boolean;
+        canUhid(): boolean;
+        canInput(): boolean;
+        canShell(): boolean;
+        canAudio(): boolean;
+        canVideo(): boolean;
+        isProtocolScrcpy(): boolean;
+        isProtocolSunshine(): boolean;
+        isProtocolGamestream(): boolean;
+        isProtocolVnc(): boolean;
+        isProtocolOther(): boolean;
+        checkAbility(ability: RemoteAbilityName | (string & {}) | number): boolean;
+        checkProtocol(protocol: RemoteProtocolName | (string & {}) | number): boolean;
+        checkPlatform(platform: TargetPlatform | (string & {}) | number): boolean;
     }
 
     export interface PluginMatchRule {
         /** 要求远端具备的能力开关，如 ['can_input'] */
-        abilities?: Array<keyof RemoteCapabilities | string>;
+        abilities?: Array<RemoteAbilityName | (string & {}) | number>;
         /** 限制生效的远端操作系统 */
-        platforms?: TargetPlatform[];
+        platforms?: Array<TargetPlatform | (string & {}) | number>;
+        /** 限制生效的远端传输协议 */
+        protocols?: Array<RemoteProtocolName | (string & {}) | number>;
         /** 权限位掩码，例如 0b010 (PERMISSION_CONTROL) */
         requiredPermissionMask?: number;
+    }
+
+    export interface PluginManifest {
+        id: string;
+        name?: string;
+        version?: string;
+        description?: string;
+        author?: string;
+        category?: string;
+        tags?: string[];
+        settings?: PluginSettingField[];
+        /** 设为 'global' 时在启动阶段常驻挂载，不依赖 capabilities 握手，且断连时不被销毁 */
+        scope?: 'session' | 'global';
+        /** 商店展示用的彩色图标 URL 或 data:image/...（优先级高于 iconPath） */
+        icon?: string;
+        /** 商店展示用的单色 24x24 SVG path 数据（无 icon 时作为兜底） */
+        iconPath?: string;
+        match?: PluginMatchRule;
+        permissions?: PermissionName[];
     }
 
     export interface GamepadStatePayload {
@@ -162,8 +197,10 @@ declare module '@scrmux/sdk' {
     export interface ToolbarButtonOptions {
         id?: string;
         title: string;
+        /** 彩色图标 URL 或 data:image/... */
+        icon?: string;
         /** SVG <path d="..."> 路径字符串 */
-        iconPath: string;
+        iconPath?: string;
         className?: string;
         onClick?: (event: MouseEvent) => void;
     }
@@ -188,7 +225,10 @@ declare module '@scrmux/sdk' {
             requestPointerLock(): void;
             exitPointerLock(): void;
             isPointerLocked(): boolean;
-            getSrStats(): { fps: number | null; outputResolution: { width: number; height: number } | undefined };
+            getSrStats(): {
+                fps: number | null;
+                outputResolution: { width: number; height: number } | undefined;
+            };
             setSrStatsEnabled(enabled: boolean): void;
             requestSrStats(): void;
         }>;
@@ -250,6 +290,7 @@ declare module '@scrmux/sdk' {
 
         readonly ui: Readonly<{
             toast(message: string, duration?: number): void;
+            /** 注册点击商店齿轮按钮时的自定义配置回调（卸载时自动注销） */
             onConfigure(callback: () => void): () => void;
             /** 需要 'ui:toolbar' 权限 */
             addButton(options: ToolbarButtonOptions): HTMLButtonElement;
@@ -289,13 +330,18 @@ declare module '@scrmux/sdk' {
 
         readonly storage: Readonly<{
             /** 需要 'storage' 权限 */
-            get<T = unknown>(key: string, defaultValue?: T): T;
+            get<T = unknown>(key: string): T;
+            /** 需要 'storage' 权限 */
+            get<T>(key: string, defaultValue: T): StorageGetResult<T>;
             /** 需要 'storage' 权限 */
             set(key: string, value: unknown): void;
             /** 需要 'storage' 权限 */
             remove(key: string): void;
+            /** 需要 'storage' 权限 */
             getAll(): Record<string, unknown>;
+            /** 需要 'storage' 权限 */
             clear(): void;
+            /** 需要 'storage' 权限 */
             onChange(callback: (event: PluginStorageChangeEvent) => void): () => void;
         }>;
 
@@ -317,18 +363,7 @@ declare module '@scrmux/sdk' {
         }>;
     }
 
-    export interface PluginDefinition {
-        /** 全局唯一标识，建议反向域名格式，如 'community.virtual-gamepad' */
-        id: string;
-        name?: string;
-        version?: string;
-        description?: string;
-        author?: string;
-        scope?: string;
-        /** 自动激活条件（平台、远端能力与权限位掩码） */
-        match?: PluginMatchRule;
-        /** 插件运行所需的最小权限声明 */
-        permissions?: PermissionName[];
+    export interface PluginDefinition extends PluginManifest {
         /** 插件挂载入口，支持同步或异步初始化 */
         setup(ctx: PluginContext): void | Promise<void>;
     }
