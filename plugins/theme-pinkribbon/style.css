@@ -354,23 +354,24 @@ input[type="radio"]:not(:disabled),
     transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn:hover {
-    background: var(--scrmux-tb-btn-hover-bg);
-    border-color: #bfa3a7;
-    transform: translateY(-1px) scale(1.04);
-}
-
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn:active {
-    transform: scale(0.95);
-}
-
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active {
+/* 通用插件按钮激活态（覆盖 .is-active / .active / data-active / aria-pressed） */
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active,
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.active,
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[data-active='true'],
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[aria-pressed='true'] {
     background: var(--scrmux-tb-btn-active-bg);
     color: var(--scrmux-tb-btn-active-color);
-    border-color: #a9898e;
-    box-shadow:
-        0 0 0 2px #ffffff,
-        0 3px 8px rgba(184, 154, 158, 0.32);
+    border-color: #bfa3a7;
+    box-shadow: 0 2px 8px rgba(255, 158, 199, 0.45);
+}
+
+/* 防止鼠标悬停在已激活按钮上时退回普通 hover 背景色 */
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active:hover,
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.active:hover,
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[data-active='true']:hover,
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[aria-pressed='true']:hover {
+    background: var(--scrmux-tb-btn-active-bg);
+    filter: brightness(1.03);
 }
 
 .controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn svg {
