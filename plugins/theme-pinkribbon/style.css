@@ -1,3 +1,19 @@
+/* =========================================================================
+   Pink Ribbon Page Background (Polka Dots)
+   ========================================================================= */
+
+:root {
+    --scrmux-bg-color: #ffedf3;
+    --scrmux-bg-image:
+        radial-gradient(circle, #ffc2d8 3.5px, transparent 4px),
+        radial-gradient(circle, #ffffff 4px, transparent 4.5px);
+    --scrmux-bg-size: 44px 44px;
+    --scrmux-bg-position: 0 0, 22px 22px;
+    --scrmux-bg-repeat: repeat;
+    --scrmux-bg-opacity: 0.95;
+    --scrmux-text-color: #8c6b70;
+}
+
 .scrmux-lace-layer {
     position: absolute;
     inset: 0;

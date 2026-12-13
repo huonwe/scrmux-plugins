@@ -2,6 +2,16 @@
    CuteCat Status Overlay Theme
    ========================================================================= */
 
+:root {
+    --scrmux-bg-color: #151221;
+    --scrmux-bg-image:
+        radial-gradient(rgba(255, 182, 213, 0.16) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(155, 231, 255, 0.14) 1.5px, transparent 1.5px);
+    --scrmux-bg-size: 36px 36px;
+    --scrmux-bg-position: 0 0, 18px 18px;
+    --scrmux-bg-repeat: repeat;
+}
+
 .scrmux-theme-cutecat-overlay {
     position: absolute;
     inset: 0;
