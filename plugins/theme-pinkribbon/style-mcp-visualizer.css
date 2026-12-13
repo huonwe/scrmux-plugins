@@ -1,0 +1,8 @@
+#screen-container .scrmux-mcpviz-overlay {
+    --scrmux-mcpviz-accent: #ff85b8;
+    --scrmux-mcpviz-accent-glow: rgba(255, 133, 184, 0.48);
+    --scrmux-mcpviz-trail: rgba(255, 133, 184, 0.85);
+    --scrmux-mcpviz-hud-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 235, 243, 0.94) 100%);
+    --scrmux-mcpviz-hud-border: 1.5px solid #bfa3a7;
+    --scrmux-mcpviz-hud-color: #6e4e53;
+}
