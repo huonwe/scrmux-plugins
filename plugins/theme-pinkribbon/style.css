@@ -356,7 +356,6 @@ input[type="radio"]:not(:disabled),
 
 /* 通用插件按钮激活态（覆盖 .is-active / .active / data-active / aria-pressed） */
 .controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active,
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.active,
 .controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[data-active='true'],
 .controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[aria-pressed='true'] {
     background: var(--scrmux-tb-btn-active-bg);
@@ -367,7 +366,6 @@ input[type="radio"]:not(:disabled),
 
 /* 防止鼠标悬停在已激活按钮上时退回普通 hover 背景色 */
 .controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active:hover,
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.active:hover,
 .controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[data-active='true']:hover,
 .controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[aria-pressed='true']:hover {
     background: var(--scrmux-tb-btn-active-bg);
@@ -418,14 +416,13 @@ input[type="radio"]:not(:disabled),
     visibility: hidden;
 }
 
-/* 贴合实际视频渲染区域的奶油贴纸画框 */
+/* 贴合实际视频渲染区域的奶油贴纸画框（纯外扩阴影，不侵入画面内部） */
 .scrmux-lace-frame-box {
     position: absolute;
-    border-radius: 14px;
-    border: 2px solid #fffafd;
     box-shadow:
-        0 0 0 2px #bfa3a7,
-        0 0 0 6px rgba(255, 250, 253, 0.85),
+        0 0 0 2px #fffafd,
+        0 0 0 4px #bfa3a7,
+        0 0 0 8px rgba(255, 250, 253, 0.85),
         0 12px 30px rgba(184, 154, 158, 0.32);
     box-sizing: border-box;
     transition:

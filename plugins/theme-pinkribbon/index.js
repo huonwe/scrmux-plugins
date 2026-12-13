@@ -155,7 +155,7 @@ export default definePlugin({
 
         function updateVideoFrame() {
             const state = ctx.session.getState()?.state || 'idle';
-            if (!overlaySlotActive || state !== 'streaming') {
+            if (!overlaySlotActive || state !== 'streaming' || document.fullscreenElement) {
                 frameLayer.classList.add('is-hidden');
                 lastBoundsKey = '';
                 return;
@@ -186,6 +186,14 @@ export default definePlugin({
 
             const offsetX = Math.max(0, (rect.width - renderW) / 2);
             const offsetY = Math.max(0, (rect.height - renderH) / 2);
+
+            // 四周均无留白（画面已铺满视口）时隐藏装饰框
+            if (offsetX < 4 && offsetY < 4) {
+                frameLayer.classList.add('is-hidden');
+                lastBoundsKey = '';
+                return;
+            }
+
             const key = `${Math.round(offsetX)}:${Math.round(offsetY)}:${Math.round(renderW)}:${Math.round(renderH)}`;
 
             if (key !== lastBoundsKey) {
@@ -196,7 +204,6 @@ export default definePlugin({
                 frameBox.style.height = `${renderH}px`;
                 frameBox.dataset.hasSideLace = offsetX >= 22 ? 'true' : 'false';
                 frameBox.dataset.hasSideCharms = offsetX >= 52 ? 'true' : 'false';
-                // frameBox.dataset.compactCorners = offsetX < 18 || offsetY < 16 ? 'true' : 'false';
             }
 
             frameLayer.classList.remove('is-hidden');
@@ -308,5 +315,6 @@ export default definePlugin({
 
         const syncTimer = window.setInterval(updateVideoFrame, 400);
         ctx.signal.addEventListener('abort', () => window.clearInterval(syncTimer), { once: true });
+        document.addEventListener('fullscreenchange', updateVideoFrame, { signal: ctx.signal });
     },
 });
