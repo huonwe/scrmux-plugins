@@ -368,3 +368,146 @@
     border-left: 1.5px dashed var(--scrmux-tb-sep-color);
     margin: 0 3px;
 }
+
+/* =========================================================================
+   Pink Ribbon Video Viewport Frame & Side Embellishments
+   ========================================================================= */
+
+.scrmux-lace-frame-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 18;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.scrmux-lace-frame-layer.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* 贴合实际视频渲染区域的奶油贴纸画框 */
+.scrmux-lace-frame-box {
+    position: absolute;
+    border-radius: 14px;
+    border: 2px solid #fffafd;
+    box-shadow:
+        0 0 0 2px #bfa3a7,
+        0 0 0 6px rgba(255, 250, 253, 0.85),
+        0 12px 30px rgba(184, 154, 158, 0.32);
+    box-sizing: border-box;
+    transition:
+        left 0.18s ease-out,
+        top 0.18s ease-out,
+        width 0.18s ease-out,
+        height 0.18s ease-out;
+}
+
+/* 左右两侧竖向扇形蕾丝花边 */
+.scrmux-lace-frame-lace {
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    width: 22px;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2244%22%20viewBox%3D%220%200%2022%2044%22%3E%3Cpath%20d%3D%22M0%200%20V44%20H9%20C17%2044%2020%2035%2020%2022%20C20%209%2017%200%209%200%20Z%22%20fill%3D%22%23fffafd%22%2F%3E%3Cpath%20d%3D%22M9%200%20C17%200%2020%209%2020%2022%20C20%2035%2017%2044%209%2044%22%20fill%3D%22none%22%20stroke%3D%22%23c8aeb2%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%204%20C14%204%2016%2011%2016%2022%20C16%2033%2014%2040%208%2040%22%20fill%3D%22none%22%20stroke%3D%22%23ffd6e5%22%20stroke-width%3D%221.2%22%20stroke-dasharray%3D%222.5%202.5%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2222%22%20r%3D%222%22%20fill%3D%22%23ffc4d8%22%2F%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%2213%22%20r%3D%221.2%22%20fill%3D%22%23ffe0eb%22%2F%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%2231%22%20r%3D%221.2%22%20fill%3D%22%23ffe0eb%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: repeat-y;
+    background-size: 22px 44px;
+    filter: drop-shadow(0 2px 3px rgba(196, 165, 170, 0.2));
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.scrmux-lace-frame-lace.left {
+    right: calc(100% + 2px);
+    transform: scaleX(-1);
+}
+
+.scrmux-lace-frame-lace.right {
+    left: calc(100% + 2px);
+}
+
+.scrmux-lace-frame-box[data-has-side-lace="true"] .scrmux-lace-frame-lace {
+    opacity: 1;
+}
+
+/* 画框顶角蝴蝶结 */
+.scrmux-lace-bow.frame-tl,
+.scrmux-lace-bow.frame-tr {
+    width: 34px;
+    height: 24px;
+    transition: top 0.18s ease, left 0.18s ease, right 0.18s ease;
+}
+
+.scrmux-lace-bow.frame-tl {
+    top: -11px;
+    left: -13px;
+    transform: rotate(-12deg);
+}
+
+.scrmux-lace-bow.frame-tr {
+    top: -11px;
+    right: -13px;
+    transform: rotate(12deg);
+}
+
+/* 接近全屏无留白时将蝴蝶结微调至内角，避免裁切 */
+.scrmux-lace-frame-box[data-compact-corners="true"] .scrmux-lace-bow.frame-tl {
+    top: 6px;
+    left: 6px;
+}
+
+.scrmux-lace-frame-box[data-compact-corners="true"] .scrmux-lace-bow.frame-tr {
+    top: 6px;
+    right: 6px;
+}
+
+/* 两侧波点区飘浮星光点缀 */
+.scrmux-lace-frame-charms {
+    position: absolute;
+    top: 14%;
+    bottom: 14%;
+    width: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.scrmux-lace-frame-charms.left {
+    right: calc(100% + 24px);
+}
+
+.scrmux-lace-frame-charms.right {
+    left: calc(100% + 24px);
+}
+
+.scrmux-lace-frame-box[data-has-side-charms="true"] .scrmux-lace-frame-charms {
+    opacity: 1;
+}
+
+.scrmux-lace-frame-charms span {
+    font-size: 14px;
+    line-height: 1;
+    color: #ff9ec7;
+    -webkit-text-stroke: 1.5px #ffffff;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 2px 4px rgba(184, 154, 158, 0.25));
+    animation: scrmux-sparkle-pulse 2.2s infinite ease-in-out;
+}
+
+.scrmux-lace-frame-charms span:nth-child(2) {
+    color: #ffc2d8;
+    font-size: 13px;
+    animation-delay: 0.7s;
+}
+
+.scrmux-lace-frame-charms span:nth-child(3) {
+    color: #ffe28a;
+    -webkit-text-stroke: 1.5px #c5a898;
+    animation-delay: 1.4s;
+}

@@ -2,8 +2,8 @@
 import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
 import styles from './style.css';
 
-// 蝴蝶结 SVG 生成（支持粉色与奶白色两种填充）
 /**
+ * 蝴蝶结 SVG 生成（支持粉色与奶白色两种填充）
  * @param {string} className
  * @param {string} fillHex
  * @param {string} innerHex
@@ -47,7 +47,7 @@ const TOOLBAR_THEME_VARS = {
 export default definePlugin({
     id: 'scrmux.theme.pinkribbon',
     name: 'Pink Ribbon & Lace',
-    version: '1.1.0',
+    version: '1.2.0',
     scope: 'global',
     exclusiveSlots: ['status-overlay', 'toolbar-theme'],
     permissions: [PERMISSIONS.UI_OVERLAY, PERMISSIONS.UI_TOOLBAR],
@@ -58,7 +58,7 @@ export default definePlugin({
         // =====================================================================
         // 1. 全屏状态遮罩层（status-overlay 槽位）
         // =====================================================================
-        const layer = ctx.ui.createOverlay('scrmux-lace-layer');
+        const layer = ctx.ui.createOverlay('scrmux-lace-layer is-hidden');
         layer.style.cssText = '';
 
         const topTrim = document.createElement('div');
@@ -70,7 +70,6 @@ export default definePlugin({
         const center = document.createElement('div');
         center.className = 'scrmux-lace-center';
 
-        // 进度条 + 三枚蝴蝶结
         const barWrap = document.createElement('div');
         barWrap.className = 'scrmux-lace-bar-wrap';
 
@@ -86,7 +85,6 @@ export default definePlugin({
 
         barWrap.append(barTrack, leftBow, rightBow, bottomBow);
 
-        // 气泡文字行
         const labelRow = document.createElement('div');
         labelRow.className = 'scrmux-lace-label-row';
 
@@ -123,11 +121,91 @@ export default definePlugin({
         center.append(barWrap, labelRow, subEl, reloadBtn);
         layer.append(topTrim, center, bottomTrim);
 
+        // =====================================================================
+        // 2. 推流画布边框与两侧蕾丝点缀层
+        // =====================================================================
+        const frameLayer = ctx.ui.createOverlay('scrmux-lace-frame-layer is-hidden');
+        frameLayer.style.cssText = '';
+
+        const frameBox = document.createElement('div');
+        frameBox.className = 'scrmux-lace-frame-box';
+
+        const laceLeft = document.createElement('div');
+        laceLeft.className = 'scrmux-lace-frame-lace left';
+
+        const laceRight = document.createElement('div');
+        laceRight.className = 'scrmux-lace-frame-lace right';
+
+        const frameBowTL = createBowSvg('frame-tl', '#ffd3e3', '#ffebf2', false);
+        const frameBowTR = createBowSvg('frame-tr', '#ffd3e3', '#ffebf2', false);
+
+        const charmsLeft = document.createElement('div');
+        charmsLeft.className = 'scrmux-lace-frame-charms left';
+        charmsLeft.innerHTML = '<span>✦</span><span>♡</span><span>✦</span>';
+
+        const charmsRight = document.createElement('div');
+        charmsRight.className = 'scrmux-lace-frame-charms right';
+        charmsRight.innerHTML = '<span>✦</span><span>♡</span><span>✦</span>';
+
+        frameBox.append(laceLeft, laceRight, frameBowTL, frameBowTR, charmsLeft, charmsRight);
+        frameLayer.appendChild(frameBox);
+
         let overlaySlotActive = false;
+        let lastBoundsKey = '';
+
+        function updateVideoFrame() {
+            const state = ctx.session.getState()?.state || 'idle';
+            if (!overlaySlotActive || state !== 'streaming') {
+                frameLayer.classList.add('is-hidden');
+                lastBoundsKey = '';
+                return;
+            }
+
+            const container = ctx.screen.getContainer();
+            const res = ctx.screen.getVideoResolution();
+            if (!container || !res?.width || !res?.height) {
+                frameLayer.classList.add('is-hidden');
+                return;
+            }
+
+            const rect = container.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            const containerRatio = rect.width / rect.height;
+            const videoRatio = res.width / res.height;
+
+            let renderW;
+            let renderH;
+            if (videoRatio > containerRatio) {
+                renderW = rect.width;
+                renderH = rect.width / videoRatio;
+            } else {
+                renderH = rect.height;
+                renderW = rect.height * videoRatio;
+            }
+
+            const offsetX = Math.max(0, (rect.width - renderW) / 2);
+            const offsetY = Math.max(0, (rect.height - renderH) / 2);
+            const key = `${Math.round(offsetX)}:${Math.round(offsetY)}:${Math.round(renderW)}:${Math.round(renderH)}`;
+
+            if (key !== lastBoundsKey) {
+                lastBoundsKey = key;
+                frameBox.style.left = `${offsetX}px`;
+                frameBox.style.top = `${offsetY}px`;
+                frameBox.style.width = `${renderW}px`;
+                frameBox.style.height = `${renderH}px`;
+                frameBox.dataset.hasSideLace = offsetX >= 22 ? 'true' : 'false';
+                frameBox.dataset.hasSideCharms = offsetX >= 52 ? 'true' : 'false';
+                frameBox.dataset.compactCorners = offsetX < 18 || offsetY < 16 ? 'true' : 'false';
+            }
+
+            frameLayer.classList.remove('is-hidden');
+        }
 
         function renderSnapshot(snapshot) {
             if (!overlaySlotActive) {
                 layer.classList.add('is-hidden');
+                frameLayer.classList.add('is-hidden');
                 return;
             }
 
@@ -135,7 +213,15 @@ export default definePlugin({
             const detail = snapshot?.detail || null;
             layer.dataset.state = state;
 
-            if (state === 'idle' || state === 'streaming') {
+            if (state === 'streaming') {
+                layer.classList.add('is-hidden');
+                updateVideoFrame();
+                return;
+            }
+
+            frameLayer.classList.add('is-hidden');
+
+            if (state === 'idle') {
                 layer.classList.add('is-hidden');
                 return;
             }
@@ -170,13 +256,14 @@ export default definePlugin({
                 onDeactivate() {
                     overlaySlotActive = false;
                     layer.classList.add('is-hidden');
+                    frameLayer.classList.add('is-hidden');
                 },
             },
             'status-overlay'
         );
 
         // =====================================================================
-        // 2. 浮动工具栏外观定制（toolbar-theme 槽位）
+        // 3. 浮动工具栏外观定制（toolbar-theme 槽位）
         // =====================================================================
         let disposeToolbarBow = null;
 
@@ -187,7 +274,6 @@ export default definePlugin({
                     ctx.ui.toolbar.addClass('scrmux-theme-pinkribbon-toolbar');
                     ctx.ui.toolbar.setVars(TOOLBAR_THEME_VARS);
 
-                    // 在工具栏顶部（横排时为左侧）挂载带飘带的小蝴蝶结装饰
                     const crestBow = createBowSvg('scrmux-theme-pinkribbon-crest', '#ffd3e3', '#ffebf2', true);
                     disposeToolbarBow = ctx.ui.toolbar.addChrome(crestBow, 'before');
                 },
@@ -204,7 +290,6 @@ export default definePlugin({
             'toolbar-theme'
         );
 
-        // 外部主题同时抢占 status-overlay 与 toolbar-theme 两个槽位
         overlayMode.activate();
         toolbarMode.activate();
 
@@ -212,5 +297,16 @@ export default definePlugin({
             (snapshot) => renderSnapshot(snapshot),
             { immediate: true }
         );
+
+        // 监听容器尺寸变化及远端设备横竖屏切换，保持画框严丝合缝
+        const screenContainer = ctx.screen.getContainer();
+        if (screenContainer && typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => updateVideoFrame());
+            ro.observe(screenContainer);
+            ctx.signal.addEventListener('abort', () => ro.disconnect(), { once: true });
+        }
+
+        const syncTimer = window.setInterval(updateVideoFrame, 400);
+        ctx.signal.addEventListener('abort', () => window.clearInterval(syncTimer), { once: true });
     },
 });
