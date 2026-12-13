@@ -19,7 +19,7 @@ To prevent style collisions across themes, all built-in components and community
 The host `ToolbarManager` renders the floating toolbar using the structure below. When buttons refresh or fold groups expand, `render()` only updates nodes inside `.scrmux-tb-items`, preserving decorative elements inserted by themes via `addChrome()`:
 
 ```html
-<div class="controls-container scrmux-theme-<name>-toolbar" data-anchor="right" data-orientation="vertical">
+<div class="toolbar-container scrmux-theme-<name>-toolbar" data-anchor="right" data-orientation="vertical">
   <!-- Decorative nodes with slot="backdrop" mount here (position: absolute; inset: 0; z-index: 0) -->
   <!-- Decorative nodes with slot="before" mount here -->
 
@@ -42,7 +42,7 @@ The host `ToolbarManager` renders the floating toolbar using the structure below
 
 ## 2. Floating Toolbar CSS Variables (Design Tokens) Reference
 
-Theme plugins can configure toolbar tokens dynamically via `ctx.ui.toolbar.setVars(...)` or override them directly inside a scoped `.controls-container.scrmux-theme-<name>-toolbar` CSS rule:
+Theme plugins can configure toolbar tokens dynamically via `ctx.ui.toolbar.setVars(...)` or override them directly inside a scoped `.toolbar-container.scrmux-theme-<name>-toolbar` CSS rule:
 
 | CSS Variable | Default Value | Description |
 | --- | --- | --- |
@@ -70,11 +70,11 @@ Theme plugins can configure toolbar tokens dynamically via `ctx.ui.toolbar.setVa
 
 ## 3. Core Authoring Rules & Common Pitfalls
 
-### Rule 1: Do Not Override `transform` or Positioning on `.controls-container`
+### Rule 1: Do Not Override `transform` or Positioning on `.toolbar-container`
 
 The host positions the floating toolbar using inline `transform: translate3d(x, y, 0)` during drag and edge-snapping gestures.
 
-* **Avoid**: Setting `transform`, `right`, `bottom`, or overriding `position: fixed` on `.controls-container`.
+* **Avoid**: Setting `transform`, `right`, `bottom`, or overriding `position: fixed` on `.toolbar-container`.
 * **Recommended**: Apply hover scaling, breathing animations, or offset effects to inner `.scrmux-tb-btn` elements, pseudo-elements (`::before`), or decorative nodes added via `addChrome()`.
 
 ### Rule 2: Support Both Vertical and Horizontal Orientations
@@ -87,7 +87,7 @@ Users can drag and snap the floating toolbar to any of the four viewport edges (
 
 ```css
 /* Vertical orientation (default) */
-.controls-container.scrmux-theme-demo-toolbar[data-orientation='vertical'] .scrmux-tb-sep {
+.toolbar-container.scrmux-theme-demo-toolbar[data-orientation='vertical'] .scrmux-tb-sep {
     width: 65%;
     height: 0;
     border-top: 1.5px dashed var(--scrmux-tb-sep-color);
@@ -95,7 +95,7 @@ Users can drag and snap the floating toolbar to any of the four viewport edges (
 }
 
 /* Horizontal orientation (snapped to top or bottom edge) */
-.controls-container.scrmux-theme-demo-toolbar[data-orientation='horizontal'] .scrmux-tb-sep {
+.toolbar-container.scrmux-theme-demo-toolbar[data-orientation='horizontal'] .scrmux-tb-sep {
     width: 0;
     height: 65%;
     border-left: 1.5px dashed var(--scrmux-tb-sep-color);
@@ -106,7 +106,7 @@ Users can drag and snap the floating toolbar to any of the four viewport edges (
 
 ### Rule 3: Enforce Strict Selector Scoping
 
-Scope all CSS rules under your theme-specific classes (such as `.scrmux-theme-demo-overlay` and `.controls-container.scrmux-theme-demo-toolbar`). Avoid unscoped selectors like `.scrmux-tb-btn { ... }` so styles revert cleanly when the theme is disabled or switched.
+Scope all CSS rules under your theme-specific classes (such as `.scrmux-theme-demo-overlay` and `.toolbar-container.scrmux-theme-demo-toolbar`). Avoid unscoped selectors like `.scrmux-tb-btn { ... }` so styles revert cleanly when the theme is disabled or switched.
 
 ### Rule 4: Respect UI Stacking Order (`z-index`)
 
@@ -114,7 +114,7 @@ Host UI layers occupy fixed `z-index` ranges—keep theme overlays and decoratio
 
 * `0 – 20`: Video canvases (`#canvas-2d`, `#canvas-sr`) and plugin HUD overlays
 * `45`: Full-screen connection status overlay (`.scrmux-theme-<name>-overlay`)
-* `500`: Floating toolbar (`.controls-container`), keeping controls accessible over loading and disconnected screens
+* `500`: Floating toolbar (`.toolbar-container`), keeping controls accessible over loading and disconnected screens
 * `2000+`: Configuration modals (such as Toolbar Layout) and global toast notifications
 
 ### Rule 5: Hide Status Overlays by Default and Reset Inline Styles
@@ -198,7 +198,7 @@ plugins/my-theme/
 }
 
 /* 2. Floating toolbar appearance */
-.controls-container.scrmux-theme-mint-toolbar {
+.toolbar-container.scrmux-theme-mint-toolbar {
     --scrmux-tb-bg: rgba(16, 36, 33, 0.88);
     --scrmux-tb-backdrop: blur(12px);
     --scrmux-tb-border: 1.5px solid rgba(94, 234, 212, 0.35);
@@ -214,11 +214,11 @@ plugins/my-theme/
     --scrmux-tb-sep-color: rgba(94, 234, 212, 0.28);
 }
 
-.controls-container.scrmux-theme-mint-toolbar .scrmux-tb-btn {
+.toolbar-container.scrmux-theme-mint-toolbar .scrmux-tb-btn {
     border-radius: 12px;
 }
 
-.controls-container.scrmux-theme-mint-toolbar .scrmux-tb-btn:hover {
+.toolbar-container.scrmux-theme-mint-toolbar .scrmux-tb-btn:hover {
     transform: translateY(-1px);
 }
 

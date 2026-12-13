@@ -233,7 +233,7 @@
    CuteCat Floating Toolbar Theme
    ========================================================================= */
 
-.controls-container.scrmux-theme-cutecat-toolbar {
+.toolbar-container.scrmux-theme-cutecat-toolbar {
     --scrmux-tb-bg: linear-gradient(180deg, rgba(46, 38, 71, 0.92) 0%, rgba(28, 22, 46, 0.94) 100%);
     --scrmux-tb-backdrop: blur(12px);
     --scrmux-tb-border: 2px solid #ffb3d1;
@@ -261,7 +261,7 @@
     padding: var(--scrmux-tb-padding);
 }
 
-.controls-container.scrmux-theme-cutecat-toolbar[data-orientation='horizontal'] {
+.toolbar-container.scrmux-theme-cutecat-toolbar[data-orientation='horizontal'] {
     --scrmux-tb-bg: linear-gradient(90deg, rgba(46, 38, 71, 0.92) 0%, rgba(28, 22, 46, 0.94) 100%);
     --scrmux-tb-padding: 6px 8px;
 }
@@ -275,12 +275,12 @@
     filter: drop-shadow(0 2px 6px rgba(255, 158, 199, 0.32));
 }
 
-.controls-container.scrmux-theme-cutecat-toolbar[data-orientation='horizontal'] .scrmux-theme-cutecat-ears {
+.toolbar-container.scrmux-theme-cutecat-toolbar[data-orientation='horizontal'] .scrmux-theme-cutecat-ears {
     margin-bottom: 0;
     margin-right: 4px;
 }
 
-.controls-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn {
+.toolbar-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn {
     border-radius: 13px;
     transition:
         transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -289,17 +289,17 @@
         box-shadow 0.16s ease;
 }
 
-.controls-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn:hover {
+.toolbar-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn:hover {
     border-color: #ffb3d1;
     transform: translateY(-1px) scale(1.04);
 }
 
-.controls-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn:active {
+.toolbar-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn:active {
     transform: scale(0.95);
 }
 
-.controls-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn.is-active,
-.controls-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn.active {
+.toolbar-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn.is-active,
+.toolbar-container.scrmux-theme-cutecat-toolbar .scrmux-tb-btn.active {
     background: var(--scrmux-tb-btn-active-bg);
     color: var(--scrmux-tb-btn-active-color);
     border-color: #ffd8e8;

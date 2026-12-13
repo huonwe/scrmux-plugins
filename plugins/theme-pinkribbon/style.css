@@ -322,7 +322,7 @@ input[type="radio"]:not(:disabled),
    Pink Ribbon Floating Toolbar Theme
    ========================================================================= */
 
-.controls-container.scrmux-theme-pinkribbon-toolbar {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar {
     --scrmux-tb-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 235, 243, 0.94) 100%);
     --scrmux-tb-backdrop: blur(10px);
     --scrmux-tb-border: 2px solid #bfa3a7;
@@ -348,7 +348,7 @@ input[type="radio"]:not(:disabled),
     padding: var(--scrmux-tb-padding);
 }
 
-.controls-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] {
     --scrmux-tb-bg: linear-gradient(90deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 235, 243, 0.94) 100%);
     --scrmux-tb-padding: 6px 8px;
 }
@@ -365,13 +365,13 @@ input[type="radio"]:not(:disabled),
         drop-shadow(0 2px 4px rgba(185, 152, 157, 0.25));
 }
 
-.controls-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] .scrmux-theme-pinkribbon-crest {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] .scrmux-theme-pinkribbon-crest {
     margin-bottom: 0;
     margin-right: 4px;
 }
 
 /* 工具栏内部按钮样式 */
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn {
     width: var(--scrmux-tb-btn-size);
     height: var(--scrmux-tb-btn-size);
     border-radius: 50%;
@@ -383,9 +383,9 @@ input[type="radio"]:not(:disabled),
 }
 
 /* 通用插件按钮激活态（覆盖 .is-active / .active / data-active / aria-pressed） */
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active,
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[data-active='true'],
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[aria-pressed='true'] {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active,
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[data-active='true'],
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[aria-pressed='true'] {
     background: var(--scrmux-tb-btn-active-bg);
     color: var(--scrmux-tb-btn-active-color);
     border-color: #bfa3a7;
@@ -393,31 +393,31 @@ input[type="radio"]:not(:disabled),
 }
 
 /* 防止鼠标悬停在已激活按钮上时退回普通 hover 背景色 */
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active:hover,
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[data-active='true']:hover,
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[aria-pressed='true']:hover {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active:hover,
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[data-active='true']:hover,
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn[aria-pressed='true']:hover {
     background: var(--scrmux-tb-btn-active-bg);
     filter: brightness(1.03);
 }
 
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn svg {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn svg {
     width: var(--scrmux-tb-icon-size);
     height: var(--scrmux-tb-icon-size);
 }
 
 /* 分隔线（虚线蕾丝针脚风格） */
-.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-sep {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-sep {
     background: transparent;
 }
 
-.controls-container.scrmux-theme-pinkribbon-toolbar[data-orientation='vertical'] .scrmux-tb-sep {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar[data-orientation='vertical'] .scrmux-tb-sep {
     width: 68%;
     height: 0;
     border-top: 1.5px dashed var(--scrmux-tb-sep-color);
     margin: 3px 0;
 }
 
-.controls-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] .scrmux-tb-sep {
+.toolbar-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] .scrmux-tb-sep {
     width: 0;
     height: 68%;
     border-left: 1.5px dashed var(--scrmux-tb-sep-color);
