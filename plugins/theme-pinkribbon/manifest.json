@@ -1,8 +1,8 @@
 {
   "id": "scrmux.theme.pinkribbon",
-  "name": "Pink Ribbon Status Overlay",
+  "name": "Pink Ribbon Theme",
   "version": "1.2.0",
-  "description": "Pastel pink lace & ribbon theme for status overlays and floating toolbar.",
+  "description": "Pastel pink lace & ribbon theme.",
   "author": "scrmux",
   "scope": "global",
   "exclusiveSlots": [
