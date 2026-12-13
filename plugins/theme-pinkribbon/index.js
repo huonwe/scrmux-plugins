@@ -136,8 +136,8 @@ export default definePlugin({
         const laceRight = document.createElement('div');
         laceRight.className = 'scrmux-lace-frame-lace right';
 
-        const frameBowTL = createBowSvg('frame-tl', '#ffd3e3', '#ffebf2', false);
-        const frameBowTR = createBowSvg('frame-tr', '#ffd3e3', '#ffebf2', false);
+        // const frameBowTL = createBowSvg('frame-tl', '#ffd3e3', '#ffebf2', false);
+        // const frameBowTR = createBowSvg('frame-tr', '#ffd3e3', '#ffebf2', false);
 
         const charmsLeft = document.createElement('div');
         charmsLeft.className = 'scrmux-lace-frame-charms left';
@@ -147,7 +147,7 @@ export default definePlugin({
         charmsRight.className = 'scrmux-lace-frame-charms right';
         charmsRight.innerHTML = '<span>✦</span><span>♡</span><span>✦</span>';
 
-        frameBox.append(laceLeft, laceRight, frameBowTL, frameBowTR, charmsLeft, charmsRight);
+        frameBox.append(laceLeft, laceRight, charmsLeft, charmsRight);
         frameLayer.appendChild(frameBox);
 
         let overlaySlotActive = false;
@@ -196,7 +196,7 @@ export default definePlugin({
                 frameBox.style.height = `${renderH}px`;
                 frameBox.dataset.hasSideLace = offsetX >= 22 ? 'true' : 'false';
                 frameBox.dataset.hasSideCharms = offsetX >= 52 ? 'true' : 'false';
-                frameBox.dataset.compactCorners = offsetX < 18 || offsetY < 16 ? 'true' : 'false';
+                // frameBox.dataset.compactCorners = offsetX < 18 || offsetY < 16 ? 'true' : 'false';
             }
 
             frameLayer.classList.remove('is-hidden');
