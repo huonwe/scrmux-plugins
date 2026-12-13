@@ -71,7 +71,7 @@ declare module '@scrmux/sdk' {
         key: string;
         label: string;
         description?: string;
-        type: 'boolean' | 'string' | 'password' | 'number' | 'select';
+        type: 'boolean' | 'string' | 'textarea' | 'password' | 'number' | 'select';
         default?: boolean | string | number;
         options?: Array<PluginSettingOption | string>;
         min?: number;
@@ -428,6 +428,8 @@ declare module '@scrmux/sdk' {
 
         readonly session: Readonly<{
             getConfigValue(key: string): string | undefined;
+            /** 获取当前会话关联的远程设备 UUID */
+            getCurrentDeviceUUID(): string | undefined;
             /** 需要 'screen:read' 权限 */
             getStreamWorker(): Worker | undefined;
             /** 获取当前会话连接状态快照 */
