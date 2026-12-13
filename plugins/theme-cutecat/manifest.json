@@ -7,6 +7,6 @@
   "category": "theme",
   "scope": "global",
   "exclusiveSlots": ["status-overlay", "toolbar-theme"],
-  "entry": "./cutecat.js",
+  "entry": "./index.js",
   "permissions": ["ui:overlay", "ui:toolbar"]
 }
