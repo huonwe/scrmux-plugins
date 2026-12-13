@@ -40,14 +40,18 @@ body #scrmux-store-backdrop .scrmux-store-tab {
     border-radius: 999px;
     color: #9e7e83;
     font-weight: 700;
+    outline: none;
 }
 
 body #scrmux-store-backdrop .scrmux-store-tab:hover {
     color: #6e4e53;
 }
 
-body #scrmux-store-backdrop .scrmux-store-tab.is-active,
-body #scrmux-store-backdrop .scrmux-store-tab.active {
+body #scrmux-store-backdrop .scrmux-store-tab:focus-visible {
+    box-shadow: 0 0 0 2px rgba(255, 158, 199, 0.55);
+}
+
+body #scrmux-store-backdrop .scrmux-store-tab.is-active {
     background: #ffffff;
     color: #6e4e53;
     box-shadow: 0 2px 6px rgba(191, 163, 167, 0.24);
