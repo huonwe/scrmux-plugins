@@ -27,6 +27,41 @@ declare module '@scrmux/sdk' {
         FORWARD: 16;
     }>;
 
+    export type ToolbarAnchor = 'right' | 'left' | 'top' | 'bottom';
+    export type ToolbarOrientation = 'vertical' | 'horizontal';
+
+    export interface ToolbarState {
+        anchor: ToolbarAnchor | null;
+        orientation: ToolbarOrientation;
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        draggable: boolean;
+    }
+
+    export interface ToolbarDraggableOptions {
+        snap?: boolean;
+        autoOrientation?: boolean;
+        handleSelector?: string | null;
+    }
+
+    export interface PluginToolbarController {
+        getState(): ToolbarState;
+        setVars(vars: Record<string, string | null | undefined>): void;
+        addClass(...tokens: string[]): void;
+        removeClass(...tokens: string[]): void;
+        addChrome(element: HTMLElement, slot?: 'before' | 'after' | 'backdrop'): () => void;
+        setOrientation(orientation: ToolbarOrientation): void;
+        setAnchor(anchor: ToolbarAnchor, offsetRatio?: number): void;
+        setPosition(pos: { x: number; y: number }): void;
+        setDraggable(enabled: boolean, options?: ToolbarDraggableOptions): void;
+        on(
+            event: 'move' | 'snap' | 'resize' | 'orientationchange',
+            handler: (state: ToolbarState) => void
+        ): () => void;
+    }
+
     export interface PluginSettingOption {
         label: string;
         value: string | number;
@@ -168,6 +203,7 @@ declare module '@scrmux/sdk' {
         settings?: PluginSettingField[];
         /** 设为 'global' 时在启动阶段常驻挂载，不依赖 capabilities 握手，且断连时不被销毁 */
         scope?: 'session' | 'global';
+        exclusiveSlots?: string[];
         /** 商店展示用的彩色图标 URL 或 data:image/...（优先级高于 iconPath） */
         icon?: string;
         /** 商店展示用的单色 24x24 SVG path 数据（无 icon 时作为兜底） */
@@ -326,6 +362,7 @@ declare module '@scrmux/sdk' {
         }>;
 
         readonly ui: Readonly<{
+            toolbar: PluginToolbarController;
             toast(message: string, duration?: number): void;
             /** 注册点击商店齿轮按钮时的自定义配置回调（卸载时自动注销） */
             onConfigure(callback: () => void): () => void;

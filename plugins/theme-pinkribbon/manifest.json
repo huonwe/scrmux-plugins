@@ -5,7 +5,7 @@
   "description": "Soft pastel ribbon & lace NOW LOADING / NO SIGNAL overlay.",
   "author": "scrmux",
   "scope": "global",
-  "exclusiveSlot": "status-overlay",
+  "exclusiveSlots": ["status-overlay"],
   "category": "theme",
   "tags": ["overlay", "pastel", "lace", "ribbon", "cute"],
   "entry": "./index.js",

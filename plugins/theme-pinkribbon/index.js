@@ -1,4 +1,4 @@
-// /static/capabilities/status-overlay.js
+// /pinkribbon.js
 import { definePlugin } from '@scrmux/sdk';
 
 // 顶部/底部扇形蕾丝花边（纯内联 SVG，无外部依赖）
