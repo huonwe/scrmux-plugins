@@ -1,0 +1,34 @@
+/* =========================================================================
+   Pink Ribbon Override: Screen OCR & Translate Overlay
+   ========================================================================= */
+
+#screen-container .scrmux-ocr-selector {
+    --scrmux-ocr-backdrop: rgba(140, 107, 112, 0.24);
+    --scrmux-ocr-accent: #ff9ec7;
+    --scrmux-ocr-accent-fill: rgba(255, 184, 209, 0.22);
+    --scrmux-ocr-hint-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.96) 0%, rgba(255, 235, 243, 0.96) 100%);
+    --scrmux-ocr-hint-border: 1.5px solid #bfa3a7;
+    --scrmux-ocr-hint-color: #7d5c61;
+}
+
+#screen-container .scrmux-ocr-hint {
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px #ffffff, 0 6px 18px rgba(191, 163, 167, 0.32);
+    font-weight: 700;
+}
+
+#screen-container .scrmux-ocr-overlay {
+    --scrmux-ocr-roi-border: 1.5px dashed rgba(255, 158, 199, 0.75);
+    --scrmux-ocr-sub-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 237, 244, 0.94) 100%);
+    --scrmux-ocr-sub-border: 2px solid #bfa3a7;
+    --scrmux-ocr-sub-radius: 16px;
+    --scrmux-ocr-sub-color: #6e4e53;
+    --scrmux-ocr-sub-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+#screen-container .scrmux-ocr-subtitle {
+    box-shadow:
+        0 0 0 2px #ffffff,
+        0 8px 24px rgba(191, 163, 167, 0.34);
+    font-weight: 600;
+}
