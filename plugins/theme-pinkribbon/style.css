@@ -27,6 +27,34 @@ input[type="radio"]:not(:disabled),
 }
 
 /* =========================================================================
+   Pink Ribbon Override: Global Top Toast
+   ========================================================================= */
+
+#scrmux-toast.scrmux-toast {
+    --scrmux-toast-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.96) 0%, rgba(255, 235, 243, 0.96) 100%);
+    --scrmux-toast-backdrop: blur(10px);
+    --scrmux-toast-color: #7d5c61;
+    --scrmux-toast-border: 2px solid #bfa3a7;
+    --scrmux-toast-radius: 999px;
+    --scrmux-toast-shadow:
+        0 0 0 3px #ffffff,
+        0 8px 22px rgba(191, 163, 167, 0.36);
+    --scrmux-toast-padding: 10px 22px;
+    --scrmux-toast-font-weight: 700;
+
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+    letter-spacing: 0.02em;
+}
+
+#scrmux-toast.scrmux-toast::before {
+    content: "✦";
+    color: #ff9ec7;
+    font-size: 13px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+/* =========================================================================
    Pink Ribbon Page Background (Polka Dots)
    ========================================================================= */
 
