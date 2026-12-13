@@ -1,0 +1,70 @@
+/* =========================================================================
+   Pink Ribbon Override: Session Share Modal
+   ========================================================================= */
+
+#screen-container .scrmux-share-dialog {
+    --scrmux-share-color-scheme: light;
+    --scrmux-share-bg-surface: linear-gradient(180deg, rgba(255, 250, 252, 0.97) 0%, rgba(255, 237, 244, 0.97) 100%);
+    --scrmux-share-bg-elevated: rgba(255, 255, 255, 0.75);
+    --scrmux-share-bg-elevated-hover: #ffe6f0;
+    --scrmux-share-bg-input: rgba(255, 255, 255, 0.88);
+    --scrmux-share-bg-select: #ffffff;
+    --scrmux-share-bg-select-hover: #fff2f7;
+    --scrmux-share-bg-option: #fffafd;
+    --scrmux-share-border-subtle: rgba(191, 163, 167, 0.45);
+    --scrmux-share-text-primary: #7d5c61;
+    --scrmux-share-text-secondary: #9e7e83;
+    --scrmux-share-accent: #ffb8d1;
+    --scrmux-share-accent-hover: #ffa3c4;
+    --scrmux-share-accent-text: #6e4e53;
+    --scrmux-share-accent-soft: rgba(255, 184, 209, 0.28);
+    --scrmux-share-warn-soft: rgba(255, 224, 178, 0.45);
+    --scrmux-share-warn-border: rgba(217, 155, 82, 0.55);
+
+    border: 2px solid #bfa3a7;
+    border-radius: 22px;
+    box-shadow:
+        0 0 0 3px #ffffff,
+        0 20px 44px rgba(191, 163, 167, 0.4);
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+}
+
+#screen-container .scrmux-share-dialog::backdrop {
+    background: rgba(140, 107, 112, 0.28);
+}
+
+#screen-container .scrmux-share-dialog .scrmux-share-icon-badge {
+    background: #ffe0ec;
+    color: #8c6b70;
+    border-color: rgba(191, 163, 167, 0.45);
+}
+
+#screen-container .scrmux-share-dialog .scrmux-share-warning {
+    background: rgba(255, 255, 255, 0.65);
+    border-color: rgba(191, 163, 167, 0.35);
+}
+
+#screen-container .scrmux-share-dialog .scrmux-share-warning svg {
+    color: #bfa3a7;
+}
+
+#screen-container .scrmux-share-dialog .scrmux-share-checkbox {
+    border-color: #bfa3a7;
+    background: #ffffff;
+}
+
+#screen-container .scrmux-share-dialog label.scrmux-share-option--warn .scrmux-share-native-checkbox:checked + .scrmux-share-checkbox {
+    background: #e59866;
+    border-color: #d4834f;
+}
+
+#screen-container .scrmux-share-dialog .scrmux-share-copy-btn,
+#screen-container .scrmux-share-dialog .scrmux-share-actions .scrmux-share-btn {
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+#screen-container .scrmux-share-dialog .scrmux-share-actions .scrmux-share-btn--primary {
+    border: 1.5px solid #bfa3a7;
+    box-shadow: 0 3px 10px rgba(255, 158, 199, 0.35);
+}

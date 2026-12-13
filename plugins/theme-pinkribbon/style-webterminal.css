@@ -1,0 +1,91 @@
+/* =========================================================================
+   Pink Ribbon Override: Interactive Web Terminal
+   ========================================================================= */
+
+#screen-container .scrmux-term-win {
+    --scrmux-term-bg: rgba(54, 34, 43, 0.94);
+    --scrmux-term-header-bg: linear-gradient(90deg, #fffafd 0%, #ffe8f1 100%);
+    --scrmux-term-border: 2px solid #bfa3a7;
+    --scrmux-term-radius: 20px;
+    --scrmux-term-shadow:
+        0 0 0 3px #ffffff,
+        0 14px 36px rgba(191, 163, 167, 0.38);
+    --scrmux-term-text: #7d5c61;
+    --scrmux-term-muted: #9e7e83;
+    --scrmux-term-btn-hover: #ffd6e6;
+
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+}
+
+#screen-container .scrmux-term-win.is-maximized {
+    border-radius: 16px;
+}
+
+#screen-container .scrmux-term-titlebar {
+    height: 40px;
+    padding: 0 12px 0 14px;
+    border-bottom: 1.5px dashed rgba(191, 163, 167, 0.5);
+}
+
+#screen-container .scrmux-term-title {
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #7d5c61;
+}
+
+#screen-container .scrmux-term-status-dot {
+    background: #f6b968;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 6px rgba(246, 185, 104, 0.7);
+}
+
+#screen-container .scrmux-term-status-dot.is-connected {
+    background: #68d391;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 7px rgba(104, 211, 145, 0.75);
+}
+
+#screen-container .scrmux-term-status-dot.is-disconnected {
+    background: #ff859d;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 7px rgba(255, 133, 157, 0.75);
+}
+
+#screen-container .scrmux-term-meta {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(191, 163, 167, 0.35);
+    color: #8c6b70;
+    font-weight: 700;
+}
+
+#screen-container .scrmux-term-btn {
+    border-radius: 50%;
+    border: 1.5px solid rgba(191, 163, 167, 0.42);
+    background: rgba(255, 255, 255, 0.85);
+    color: #8c6b70;
+    box-shadow: 0 2px 5px rgba(191, 163, 167, 0.16);
+}
+
+#screen-container .scrmux-term-btn:hover {
+    background: var(--scrmux-term-btn-hover);
+    border-color: #bfa3a7;
+}
+
+#screen-container .scrmux-term-btn-close:hover {
+    background: #ffb3c6;
+    border-color: #b88992;
+    color: #633c44;
+}
+
+#screen-container .scrmux-term-body {
+    padding: 10px 12px;
+}
+
+#screen-container .scrmux-term-host .xterm-viewport {
+    scrollbar-color: rgba(255, 194, 216, 0.45) transparent;
+}
+
+#screen-container .scrmux-term-host .xterm,
+#screen-container .scrmux-term-host .xterm-viewport,
+#screen-container .scrmux-term-host .xterm-screen {
+    background-color: transparent !important;
+}

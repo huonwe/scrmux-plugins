@@ -1,7 +1,11 @@
 // /pinkribbon.js
 import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
 import styles from './style.css';
-
+import styles_share from './style-share.css';
+import styles_cursor from './style-cursor.css';
+import styles_floatingtoolbar from './style-floatingtoolbar.css';
+import styles_android_file from './style-android-file.css';
+import styles_webterminal from './style-webterminal.css';
 /**
  * 蝴蝶结 SVG 生成（支持粉色与奶白色两种填充）
  * @param {string} className
@@ -54,6 +58,11 @@ export default definePlugin({
 
     setup(ctx) {
         ctx.ui.injectStyle(styles);
+        ctx.ui.injectStyle(styles_share);
+        ctx.ui.injectStyle(styles_cursor);
+        ctx.ui.injectStyle(styles_floatingtoolbar);
+        ctx.ui.injectStyle(styles_android_file);
+        ctx.ui.injectStyle(styles_webterminal);
 
         // =====================================================================
         // 1. 全屏状态遮罩层（status-overlay 槽位）

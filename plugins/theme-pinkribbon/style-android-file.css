@@ -1,0 +1,102 @@
+/* =========================================================================
+   Pink Ribbon Override: Android File Transfer & Manager
+   ========================================================================= */
+
+/* 1. 文件拖拽上传提示遮罩 */
+#screen-container .scrmux-files-drop-overlay {
+    --scrmux-files-drop-bg: rgba(255, 245, 249, 0.88);
+    --scrmux-files-drop-accent: #ff9ec7;
+
+    border: 2.5px dashed #bfa3a7;
+    border-radius: 22px;
+    background: var(--scrmux-files-drop-bg);
+    box-shadow:
+        0 0 0 4px #ffffff,
+        0 12px 32px rgba(191, 163, 167, 0.28);
+    color: #8c6b70;
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+}
+
+#screen-container .scrmux-files-drop-icon {
+    filter: drop-shadow(0 2px 4px rgba(184, 154, 158, 0.25));
+}
+
+#screen-container .scrmux-files-drop-title {
+    font-weight: 800;
+    color: #7d5c61;
+}
+
+#screen-container .scrmux-files-drop-hint {
+    color: #a88b90;
+    font-weight: 600;
+}
+
+/* 2. 浮动文件管理器主面板 */
+#screen-container .scrmux-files-panel {
+    --scrmux-files-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.96) 0%, rgba(255, 237, 244, 0.96) 100%);
+    --scrmux-files-border: 2px solid #bfa3a7;
+    --scrmux-files-shadow:
+        0 0 0 3px #ffffff,
+        0 12px 32px rgba(191, 163, 167, 0.36);
+    --scrmux-files-text: #7d5c61;
+    --scrmux-files-muted: #a88b90;
+    --scrmux-files-hover: rgba(255, 194, 216, 0.36);
+
+    border-radius: 20px;
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+}
+
+#screen-container .scrmux-files-header {
+    padding: 11px 14px;
+    background: rgba(255, 255, 255, 0.55);
+    border-bottom: 1.5px dashed rgba(191, 163, 167, 0.45);
+}
+
+#screen-container .scrmux-files-title {
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #7d5c61;
+}
+
+#screen-container .scrmux-files-icon-btn,
+#screen-container .scrmux-files-nav-btn {
+    border-radius: 50%;
+    border: 1.5px solid rgba(191, 163, 167, 0.45);
+    background: rgba(255, 255, 255, 0.82);
+    color: #8c6b70;
+    box-shadow: 0 2px 5px rgba(191, 163, 167, 0.16);
+}
+
+#screen-container .scrmux-files-icon-btn:hover,
+#screen-container .scrmux-files-nav-btn:hover:not(:disabled) {
+    background: #ffe0ec;
+    border-color: #bfa3a7;
+}
+
+#screen-container .scrmux-files-nav {
+    background: rgba(255, 224, 236, 0.32);
+    border-bottom: 1.5px dashed rgba(191, 163, 167, 0.4);
+}
+
+#screen-container .scrmux-files-path {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(191, 163, 167, 0.3);
+    color: #8c6b70;
+    font-weight: 600;
+}
+
+#screen-container .scrmux-files-list {
+    scrollbar-color: rgba(191, 163, 167, 0.55) transparent;
+}
+
+#screen-container .scrmux-files-item {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+#screen-container .scrmux-files-item:hover {
+    background: var(--scrmux-files-hover);
+    color: #63454a;
+}
