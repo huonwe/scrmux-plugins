@@ -7,6 +7,8 @@ import styles_floatingtoolbar from './style-floatingtoolbar.css';
 import styles_android_file from './style-android-file.css';
 import styles_webterminal from './style-webterminal.css';
 import styles_ocr_translate from './ocr-translate.css';
+import styles_toolbar_layout from './style-toolbar-layout.css';
+import styles_plugin_store from './style-plugin-store.css';
 /**
  * 蝴蝶结 SVG 生成（支持粉色与奶白色两种填充）
  * @param {string} className
@@ -65,6 +67,8 @@ export default definePlugin({
         ctx.ui.injectStyle(styles_android_file);
         ctx.ui.injectStyle(styles_webterminal);
         ctx.ui.injectStyle(styles_ocr_translate);
+        ctx.ui.injectStyle(styles_toolbar_layout);
+        ctx.ui.injectStyle(styles_plugin_store);
 
         // =====================================================================
         // 1. 全屏状态遮罩层（status-overlay 槽位）

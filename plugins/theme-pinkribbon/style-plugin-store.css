@@ -1,0 +1,357 @@
+/* =========================================================================
+   Pink Ribbon Override: Plugin Store & Settings Dialog
+   ========================================================================= */
+
+/* 1. 主商店模态框与顶部导航 */
+body #scrmux-store-backdrop {
+    background: rgba(140, 107, 112, 0.3);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+    color: #7d5c61;
+}
+
+body #scrmux-store-backdrop .scrmux-store-modal {
+    background: linear-gradient(180deg, rgba(255, 250, 252, 0.97) 0%, rgba(255, 237, 244, 0.97) 100%);
+    border: 2px solid #bfa3a7;
+    border-radius: 22px;
+    box-shadow:
+        0 0 0 3px #ffffff,
+        0 20px 52px rgba(191, 163, 167, 0.42);
+}
+
+body #scrmux-store-backdrop .scrmux-store-header {
+    background: rgba(255, 255, 255, 0.65);
+    border-bottom: 1.5px dashed rgba(191, 163, 167, 0.45);
+}
+
+body #scrmux-store-backdrop .scrmux-store-title {
+    color: #6e4e53;
+    font-weight: 800;
+}
+
+body #scrmux-store-backdrop .scrmux-store-tabs {
+    background: rgba(255, 224, 236, 0.48);
+    border: 1px solid rgba(191, 163, 167, 0.35);
+    border-radius: 999px;
+}
+
+body #scrmux-store-backdrop .scrmux-store-tab {
+    border-radius: 999px;
+    color: #9e7e83;
+    font-weight: 700;
+}
+
+body #scrmux-store-backdrop .scrmux-store-tab:hover {
+    color: #6e4e53;
+}
+
+body #scrmux-store-backdrop .scrmux-store-tab.is-active,
+body #scrmux-store-backdrop .scrmux-store-tab.active {
+    background: #ffffff;
+    color: #6e4e53;
+    box-shadow: 0 2px 6px rgba(191, 163, 167, 0.24);
+}
+
+body #scrmux-store-backdrop .scrmux-store-close,
+body #scrmux-store-settings-dialog .scrmux-store-close {
+    border-radius: 50%;
+    border: 1.5px solid rgba(191, 163, 167, 0.42);
+    background: rgba(255, 255, 255, 0.85);
+    color: #8c6b70;
+    box-shadow: 0 2px 5px rgba(191, 163, 167, 0.16);
+}
+
+body #scrmux-store-backdrop .scrmux-store-close:hover,
+body #scrmux-store-settings-dialog .scrmux-store-close:hover {
+    background: #ffd1dc;
+    border-color: #d66883;
+    color: #b83b58;
+}
+
+body #scrmux-store-backdrop .scrmux-store-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(191, 163, 167, 0.55) transparent;
+}
+
+/* 2. 工具栏、表单控件与通用按钮 */
+body #scrmux-store-backdrop .scrmux-store-input {
+    color-scheme: light;
+    border-radius: 999px;
+    border: 1.5px solid rgba(191, 163, 167, 0.45);
+    background: rgba(255, 255, 255, 0.88);
+    color: #7d5c61;
+}
+
+body #scrmux-store-backdrop .scrmux-store-input::placeholder {
+    color: #b5989d;
+}
+
+body #scrmux-store-backdrop .scrmux-store-input:focus {
+    border-color: #ff9ec7;
+    box-shadow: 0 0 0 2px rgba(255, 158, 199, 0.24);
+}
+
+body #scrmux-store-backdrop .scrmux-store-select option {
+    background: #fffafd;
+    color: #7d5c61;
+}
+
+body #scrmux-store-backdrop .scrmux-store-btn,
+body #scrmux-store-settings-dialog .scrmux-store-btn {
+    border-radius: 999px;
+    border: 1.5px solid rgba(191, 163, 167, 0.48);
+    background: rgba(255, 255, 255, 0.86);
+    color: #7d5c61;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(191, 163, 167, 0.14);
+}
+
+body #scrmux-store-backdrop .scrmux-store-btn:hover:not(:disabled),
+body #scrmux-store-settings-dialog .scrmux-store-btn:hover:not(:disabled) {
+    background: #ffe0ec;
+    border-color: #bfa3a7;
+    color: #6e4e53;
+}
+
+body #scrmux-store-backdrop .scrmux-store-btn--primary,
+body #scrmux-store-settings-dialog .scrmux-store-btn--primary {
+    background: #ffb8d1;
+    border-color: #bfa3a7;
+    color: #6e4e53;
+    box-shadow: 0 3px 10px rgba(255, 158, 199, 0.35);
+}
+
+body #scrmux-store-backdrop .scrmux-store-btn--primary:hover:not(:disabled),
+body #scrmux-store-settings-dialog .scrmux-store-btn--primary:hover:not(:disabled) {
+    background: #ffa3c4;
+    border-color: #b39297;
+    color: #5c3f44;
+}
+
+body #scrmux-store-backdrop .scrmux-store-btn--danger {
+    border-color: rgba(225, 107, 134, 0.45);
+    color: #b83b58;
+    background: rgba(255, 228, 234, 0.78);
+}
+
+body #scrmux-store-backdrop .scrmux-store-btn--danger:hover:not(:disabled) {
+    background: #ffd1dc;
+    border-color: #d66883;
+    color: #9e2a46;
+}
+
+body #scrmux-store-backdrop .scrmux-store-btn--icon {
+    color: #8c6b70;
+}
+
+body #scrmux-store-backdrop .scrmux-store-btn--icon:hover:not(:disabled) {
+    color: #6e4e53;
+    border-color: #bfa3a7;
+    background: #ffe0ec;
+}
+
+/* 3. 插件网格卡片、徽章与开关 */
+body #scrmux-store-backdrop .scrmux-store-section-title {
+    color: #9e7e83;
+}
+
+body #scrmux-store-backdrop .scrmux-store-card {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1.5px solid rgba(191, 163, 167, 0.38);
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(191, 163, 167, 0.14);
+}
+
+body #scrmux-store-backdrop .scrmux-store-card-icon {
+    border-radius: 12px;
+    background: #ffe8f1;
+    border: 1px solid rgba(191, 163, 167, 0.35);
+    color: #8c6b70;
+}
+
+body #scrmux-store-backdrop .scrmux-store-card-name {
+    color: #6e4e53;
+}
+
+body #scrmux-store-backdrop .scrmux-store-badge {
+    background: rgba(255, 245, 249, 0.9);
+    border: 1px solid rgba(191, 163, 167, 0.36);
+    color: #8c6b70;
+    font-weight: 600;
+}
+
+body #scrmux-store-backdrop .scrmux-store-badge--ok {
+    background: rgba(104, 211, 145, 0.24);
+    border-color: rgba(72, 187, 120, 0.35);
+    color: #2f7a53;
+}
+
+body #scrmux-store-backdrop .scrmux-store-badge--warn {
+    background: rgba(246, 185, 104, 0.28);
+    border-color: rgba(217, 155, 82, 0.38);
+    color: #9c6224;
+}
+
+body #scrmux-store-backdrop .scrmux-store-badge--err {
+    background: rgba(244, 114, 140, 0.2);
+    border-color: rgba(225, 107, 134, 0.42);
+    color: #b83b58;
+}
+
+body #scrmux-store-backdrop .scrmux-store-card-sub {
+    color: #a88b90;
+}
+
+body #scrmux-store-backdrop .scrmux-store-card-desc {
+    color: #7d5c61;
+}
+
+body #scrmux-store-backdrop .scrmux-store-card-footer {
+    border-top: 1px dashed rgba(191, 163, 167, 0.38);
+}
+
+body #scrmux-store-backdrop .scrmux-store-switch-slider {
+    background: rgba(191, 163, 167, 0.42);
+}
+
+body #scrmux-store-backdrop .scrmux-store-switch-slider::before {
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(140, 107, 112, 0.3);
+}
+
+body #scrmux-store-backdrop .scrmux-store-switch input:checked + .scrmux-store-switch-slider {
+    background: #ff9ec7;
+}
+
+body #scrmux-store-backdrop .scrmux-store-switch input:checked + .scrmux-store-switch-slider::before {
+    background: #ffffff;
+}
+
+/* 4. 详情与权限审查抽屉层 */
+body #scrmux-store-backdrop .scrmux-store-sheet {
+    background: linear-gradient(180deg, rgba(255, 250, 252, 0.98) 0%, rgba(255, 237, 244, 0.98) 100%);
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-title {
+    color: #6e4e53;
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-subtitle,
+body #scrmux-store-backdrop .scrmux-store-sheet-section {
+    color: #9e7e83;
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-desc {
+    color: #7d5c61;
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-url {
+    color: #b85d84;
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-list {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(191, 163, 167, 0.55) transparent;
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-item {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1.5px solid rgba(191, 163, 167, 0.36);
+    border-radius: 14px;
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-item-title {
+    color: #6e4e53;
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-item-code {
+    color: #a88b90;
+}
+
+body #scrmux-store-backdrop .scrmux-store-sheet-item-desc {
+    color: #8c6b70;
+}
+
+/* 5. 开发者调试面板与空状态 */
+body #scrmux-store-backdrop .scrmux-store-dev-box {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1.5px solid rgba(191, 163, 167, 0.38);
+    border-radius: 16px;
+}
+
+body #scrmux-store-backdrop .scrmux-store-dev-title {
+    color: #6e4e53;
+}
+
+body #scrmux-store-backdrop .scrmux-store-dev-desc,
+body #scrmux-store-backdrop .scrmux-store-empty {
+    color: #9e7e83;
+}
+
+/* 6. 插件独立配置弹窗（Settings Dialog） */
+body #scrmux-store-settings-dialog {
+    color-scheme: light;
+    border: 2px solid #bfa3a7;
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(255, 250, 252, 0.98) 0%, rgba(255, 237, 244, 0.98) 100%);
+    color: #7d5c61;
+    box-shadow:
+        0 0 0 3px #ffffff,
+        0 20px 52px rgba(191, 163, 167, 0.44);
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+}
+
+body #scrmux-store-settings-dialog::backdrop {
+    background: rgba(140, 107, 112, 0.3);
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-header {
+    background: rgba(255, 255, 255, 0.65);
+    border-bottom: 1.5px dashed rgba(191, 163, 167, 0.45);
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-title {
+    color: #6e4e53;
+    font-weight: 800;
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-sub,
+body #scrmux-store-settings-dialog .scrmux-store-settings-desc {
+    color: #9e7e83;
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(191, 163, 167, 0.55) transparent;
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-field {
+    border-bottom: 1px dashed rgba(191, 163, 167, 0.35);
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-label {
+    color: #6e4e53;
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-control {
+    color-scheme: light;
+    border-radius: 12px;
+    border: 1.5px solid rgba(191, 163, 167, 0.45);
+    background: rgba(255, 255, 255, 0.88);
+    color: #7d5c61;
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-control:focus {
+    border-color: #ff9ec7;
+    box-shadow: 0 0 0 2px rgba(255, 158, 199, 0.24);
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-checkbox {
+    accent-color: #ff9ec7;
+}
+
+body #scrmux-store-settings-dialog .scrmux-store-settings-footer {
+    background: rgba(255, 255, 255, 0.65);
+    border-top: 1.5px dashed rgba(191, 163, 167, 0.45);
+}

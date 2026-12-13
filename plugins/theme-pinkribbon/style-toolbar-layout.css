@@ -1,0 +1,270 @@
+/* =========================================================================
+   Pink Ribbon Override: Toolbar Layout Editor (.scrmux-tbe-*)
+   ========================================================================= */
+
+body .scrmux-tbe-backdrop {
+    background: rgba(140, 107, 112, 0.3);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-modal {
+    background: linear-gradient(180deg, rgba(255, 250, 252, 0.97) 0%, rgba(255, 237, 244, 0.97) 100%);
+    color: #7d5c61;
+    border: 2px solid #bfa3a7;
+    border-radius: 22px;
+    box-shadow:
+        0 0 0 3px #ffffff,
+        0 20px 48px rgba(191, 163, 167, 0.42);
+}
+
+/* 顶部标题栏 */
+body .scrmux-tbe-backdrop .scrmux-tbe-header {
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.62);
+    border-bottom: 1.5px dashed rgba(191, 163, 167, 0.45);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-title {
+    font-weight: 800;
+    color: #6e4e53;
+    letter-spacing: 0.02em;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-subtitle {
+    color: #9e7e83;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-close {
+    border-radius: 50%;
+    border: 1.5px solid rgba(191, 163, 167, 0.42);
+    background: rgba(255, 255, 255, 0.85);
+    color: #8c6b70;
+    box-shadow: 0 2px 5px rgba(191, 163, 167, 0.16);
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-close:hover {
+    background: #ffe0ec;
+    border-color: #bfa3a7;
+    color: #6e4e53;
+}
+
+/* 顶部快捷操作栏 */
+body .scrmux-tbe-backdrop .scrmux-tbe-actions-bar {
+    background: rgba(255, 224, 236, 0.28);
+    border-bottom: 1.5px dashed rgba(191, 163, 167, 0.4);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-action-btn {
+    border-radius: 999px;
+    border: 1.5px solid rgba(191, 163, 167, 0.48);
+    background: rgba(255, 255, 255, 0.85);
+    color: #7d5c61;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(191, 163, 167, 0.14);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-action-btn:hover {
+    background: #ffe0ec;
+    border-color: #bfa3a7;
+    color: #6e4e53;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-action-btn.is-fold {
+    border-color: rgba(232, 121, 167, 0.55);
+    background: rgba(255, 194, 219, 0.42);
+    color: #9d3b65;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-action-btn.is-fold:hover {
+    background: rgba(255, 179, 211, 0.62);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-action-btn.is-danger {
+    color: #b83b58;
+    border-color: rgba(225, 107, 134, 0.45);
+    background: rgba(255, 228, 234, 0.72);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-action-btn.is-danger:hover {
+    background: #ffd1dc;
+    border-color: #d66883;
+}
+
+/* 列表与滚动条 */
+body .scrmux-tbe-backdrop .scrmux-tbe-list {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(191, 163, 167, 0.55) transparent;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-list::-webkit-scrollbar-thumb {
+    background: rgba(191, 163, 167, 0.55);
+}
+
+/* 列表行与特殊状态 */
+body .scrmux-tbe-backdrop .scrmux-tbe-row {
+    border-radius: 14px;
+    border: 1.5px solid rgba(191, 163, 167, 0.36);
+    background: rgba(255, 255, 255, 0.76);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-row:hover {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #bfa3a7;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-row.is-dragging {
+    background: #fffafd;
+    border-color: #ff9ec7;
+    box-shadow:
+        0 0 0 2px #ffffff,
+        0 12px 26px rgba(191, 163, 167, 0.45);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-row.is-folded-item {
+    border-left: 3px solid #ff9ec7;
+    background: rgba(255, 235, 243, 0.68);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-row.is-separator {
+    background: rgba(255, 255, 255, 0.48);
+    border-style: dashed;
+    border-color: rgba(191, 163, 167, 0.55);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-row.is-fold {
+    background: rgba(255, 214, 231, 0.55);
+    border-color: rgba(232, 121, 167, 0.55);
+}
+
+/* 左侧拖拽手柄与序号输入框 */
+body .scrmux-tbe-backdrop .scrmux-tbe-rank-col {
+    border-right-color: rgba(191, 163, 167, 0.3);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-handle {
+    color: #a88b90;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-handle:hover {
+    color: #6e4e53;
+    background: rgba(255, 194, 216, 0.35);
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-handle:active {
+    color: #d96b96;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-rank-input {
+    background: rgba(255, 232, 241, 0.72);
+    color: #8c6b70;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-row:hover .scrmux-tbe-rank-input {
+    border-color: rgba(191, 163, 167, 0.5);
+    color: #6e4e53;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-rank-input:focus {
+    border-color: #ff9ec7;
+    background: #ffffff;
+    color: #6e4e53;
+}
+
+/* 图标与文字 */
+body .scrmux-tbe-backdrop .scrmux-tbe-icon {
+    border-radius: 10px;
+    background: #ffe8f1;
+    border: 1px solid rgba(191, 163, 167, 0.35);
+    color: #7d5c61;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-row.is-fold .scrmux-tbe-icon {
+    background: #ffcce0;
+    color: #9d3b65;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-name {
+    font-weight: 700;
+    color: #6e4e53;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-meta {
+    color: #a88b90;
+}
+
+/* 状态徽章 */
+body .scrmux-tbe-backdrop .scrmux-tbe-badge {
+    border-radius: 999px;
+    padding: 3px 8px;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-badge.active {
+    background: rgba(104, 211, 145, 0.24);
+    color: #2f7a53;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-badge.standby {
+    background: rgba(191, 163, 167, 0.24);
+    color: #8c6b70;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-badge.folded {
+    background: rgba(255, 158, 199, 0.3);
+    color: #9d3b65;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-badge.system {
+    background: rgba(246, 185, 104, 0.28);
+    color: #9c6224;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-badge.missing {
+    background: rgba(244, 114, 140, 0.2);
+    color: #b83b58;
+    border-color: rgba(225, 107, 134, 0.42);
+}
+
+/* 行内微调按钮 */
+body .scrmux-tbe-backdrop .scrmux-tbe-mini-btn {
+    border-radius: 50%;
+    border: 1px solid rgba(191, 163, 167, 0.38);
+    background: rgba(255, 255, 255, 0.85);
+    color: #8c6b70;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-mini-btn:hover:not(:disabled) {
+    background: #ffe0ec;
+    border-color: #bfa3a7;
+    color: #6e4e53;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-mini-btn.del:hover {
+    background: #ffd1dc;
+    border-color: #d66883;
+    color: #b83b58;
+}
+
+/* 底部操作栏与完成按钮 */
+body .scrmux-tbe-backdrop .scrmux-tbe-footer {
+    background: rgba(255, 255, 255, 0.62);
+    border-top: 1.5px dashed rgba(191, 163, 167, 0.45);
+    color: #9e7e83;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-done-btn {
+    padding: 6px 20px;
+    border-radius: 999px;
+    border: 1.5px solid #bfa3a7;
+    background: #ffb8d1;
+    color: #6e4e53;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(255, 158, 199, 0.35);
+    transition: background 0.15s;
+}
+
+body .scrmux-tbe-backdrop .scrmux-tbe-done-btn:hover {
+    background: #ffa3c4;
+}
