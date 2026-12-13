@@ -1,0 +1,17 @@
+/* =========================================================================
+   Pink Ribbon Override: Stream Statistics HUD
+   ========================================================================= */
+
+#screen-container .scrmux-stats-panel {
+    --scrmux-stats-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.9) 0%, rgba(255, 235, 243, 0.9) 100%);
+    --scrmux-stats-backdrop: blur(10px);
+    --scrmux-stats-border: 2px solid #bfa3a7;
+    --scrmux-stats-radius: 16px;
+    --scrmux-stats-shadow:
+        0 0 0 2.5px #ffffff,
+        0 8px 22px rgba(191, 163, 167, 0.34);
+    --scrmux-stats-color: #6e4e53;
+    --scrmux-stats-title-color: #b85d84;
+    --scrmux-stats-padding: 10px 14px;
+    --scrmux-stats-font: 600 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Maru Gothic ProN", monospace;
+}
