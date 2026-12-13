@@ -6,7 +6,7 @@ import styles_cursor from './style-cursor.css';
 import styles_floatingtoolbar from './style-floatingtoolbar.css';
 import styles_android_file from './style-android-file.css';
 import styles_webterminal from './style-webterminal.css';
-import styles_ocr_translate from './ocr-translate.css';
+import styles_ocr_translate from './style-ocr-translate.css';
 import styles_toolbar_layout from './style-toolbar-layout.css';
 import styles_plugin_store from './style-plugin-store.css';
 /**
