@@ -27,7 +27,7 @@
     left: 0;
     right: 0;
     height: 26px;
-    background-image: url("data:image/svg+xml,${LACE_SVG}");
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2248%22%20height%3D%2226%22%20viewBox%3D%220%200%2048%2026%22%3E%3Cpath%20d%3D%22M0%200%20H48%20V10%20C48%2019%2038%2023%2024%2023%20C10%2023%200%2019%200%2010%20Z%22%20fill%3D%22%23fffafd%22%2F%3E%3Cpath%20d%3D%22M0%2010%20C0%2019%2010%2023%2024%2023%20C38%2023%2048%2019%2048%2010%22%20fill%3D%22none%22%20stroke%3D%22%23c8aeb2%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M4%209%20C4%2016%2012%2019%2024%2019%20C36%2019%2044%2016%2044%209%22%20fill%3D%22none%22%20stroke%3D%22%23ffd6e5%22%20stroke-width%3D%221.2%22%20stroke-dasharray%3D%222.5%202.5%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2211%22%20r%3D%222.2%22%20fill%3D%22%23ffc4d8%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%229.5%22%20r%3D%221.3%22%20fill%3D%22%23ffe0eb%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%229.5%22%20r%3D%221.3%22%20fill%3D%22%23ffe0eb%22%2F%3E%3C%2Fsvg%3E");
     background-repeat: repeat-x;
     background-size: 48px 26px;
     filter: drop-shadow(0 2px 3px rgba(196, 165, 170, 0.18));
@@ -83,7 +83,7 @@
     width: 18%;
     border-radius: 999px;
     background-color: #ffd5e4;
-    background-image: url("data:image/svg+xml,${MINI_BOW_PATTERN_SVG}");
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2218%22%20viewBox%3D%220%200%2032%2018%22%3E%3Cpath%20d%3D%22M16%209%20L10%205.5%20C8.8%204.8%208%205.6%208%207%20V11%20C8%2012.4%208.8%2013.2%2010%2012.5%20Z%22%20fill%3D%22%23f7b6ce%22%20opacity%3D%220.55%22%2F%3E%3Cpath%20d%3D%22M16%209%20L22%205.5%20C23.2%204.8%2024%205.6%2024%207%20V11%20C24%2012.4%2023.2%2013.2%2022%2012.5%20Z%22%20fill%3D%22%23f7b6ce%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%229%22%20r%3D%222.2%22%20fill%3D%22%23f29ebb%22%20opacity%3D%220.65%22%2F%3E%3C%2Fsvg%3E");
     background-repeat: repeat-x;
     background-position: left center;
     transition: width 0.35s ease, background-color 0.25s ease;
@@ -250,7 +250,7 @@
    Pink Ribbon Floating Toolbar Theme
    ========================================================================= */
 
-.controls-container.scrmux-lace-toolbar {
+.controls-container.scrmux-theme-pinkribbon-toolbar {
     --scrmux-tb-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 235, 243, 0.94) 100%);
     --scrmux-tb-backdrop: blur(10px);
     --scrmux-tb-border: 2px solid #bfa3a7;
@@ -276,13 +276,13 @@
     padding: var(--scrmux-tb-padding);
 }
 
-.controls-container.scrmux-lace-toolbar[data-orientation='horizontal'] {
+.controls-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] {
     --scrmux-tb-bg: linear-gradient(90deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 235, 243, 0.94) 100%);
     --scrmux-tb-padding: 6px 8px;
 }
 
 /* 顶部/侧边注入的蝴蝶结徽章 */
-.scrmux-lace-bow.toolbar-crest {
+.scrmux-theme-pinkribbon-crest {
     position: relative;
     width: 34px;
     height: 26px;
@@ -293,13 +293,13 @@
         drop-shadow(0 2px 4px rgba(185, 152, 157, 0.25));
 }
 
-.controls-container.scrmux-lace-toolbar[data-orientation='horizontal'] .scrmux-lace-bow.toolbar-crest {
+.controls-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] .scrmux-theme-pinkribbon-crest {
     margin-bottom: 0;
     margin-right: 4px;
 }
 
 /* 工具栏内部按钮样式 */
-.controls-container.scrmux-lace-toolbar .control-btn {
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn {
     width: var(--scrmux-tb-btn-size);
     height: var(--scrmux-tb-btn-size);
     border-radius: 50%;
@@ -310,17 +310,17 @@
     transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
-.controls-container.scrmux-lace-toolbar .control-btn:hover {
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn:hover {
     background: var(--scrmux-tb-btn-hover-bg);
     border-color: #bfa3a7;
     transform: translateY(-1px) scale(1.04);
 }
 
-.controls-container.scrmux-lace-toolbar .control-btn:active {
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn:active {
     transform: scale(0.95);
 }
 
-.controls-container.scrmux-lace-toolbar .control-btn.active {
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn.is-active {
     background: var(--scrmux-tb-btn-active-bg);
     color: var(--scrmux-tb-btn-active-color);
     border-color: #a9898e;
@@ -329,24 +329,24 @@
         0 3px 8px rgba(184, 154, 158, 0.32);
 }
 
-.controls-container.scrmux-lace-toolbar .control-btn svg {
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-btn svg {
     width: var(--scrmux-tb-icon-size);
     height: var(--scrmux-tb-icon-size);
 }
 
 /* 分隔线（虚线蕾丝针脚风格） */
-.controls-container.scrmux-lace-toolbar .control-separator {
+.controls-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-sep {
     background: transparent;
 }
 
-.controls-container.scrmux-lace-toolbar[data-orientation='vertical'] .control-separator {
+.controls-container.scrmux-theme-pinkribbon-toolbar[data-orientation='vertical'] .scrmux-tb-sep {
     width: 68%;
     height: 0;
     border-top: 1.5px dashed var(--scrmux-tb-sep-color);
     margin: 3px 0;
 }
 
-.controls-container.scrmux-lace-toolbar[data-orientation='horizontal'] .control-separator {
+.controls-container.scrmux-theme-pinkribbon-toolbar[data-orientation='horizontal'] .scrmux-tb-sep {
     width: 0;
     height: 68%;
     border-left: 1.5px dashed var(--scrmux-tb-sep-color);

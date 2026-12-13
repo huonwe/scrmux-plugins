@@ -184,15 +184,15 @@ export default definePlugin({
             'pastel-lace-toolbar',
             {
                 onActivate() {
-                    ctx.ui.toolbar.addClass('scrmux-lace-toolbar');
+                    ctx.ui.toolbar.addClass('scrmux-theme-pinkribbon-toolbar');
                     ctx.ui.toolbar.setVars(TOOLBAR_THEME_VARS);
 
                     // 在工具栏顶部（横排时为左侧）挂载带飘带的小蝴蝶结装饰
-                    const crestBow = createBowSvg('toolbar-crest', '#ffd3e3', '#ffebf2', true);
+                    const crestBow = createBowSvg('scrmux-theme-pinkribbon-crest', '#ffd3e3', '#ffebf2', true);
                     disposeToolbarBow = ctx.ui.toolbar.addChrome(crestBow, 'before');
                 },
                 onDeactivate() {
-                    ctx.ui.toolbar.removeClass('scrmux-lace-toolbar');
+                    ctx.ui.toolbar.removeClass('scrmux-theme-pinkribbon-toolbar');
                     const resetVars = Object.fromEntries(
                         Object.keys(TOOLBAR_THEME_VARS).map((k) => [k, null])
                     );
