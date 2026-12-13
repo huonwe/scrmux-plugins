@@ -1,30 +1,15 @@
 // /pinkribbon.js
-import { definePlugin } from '@scrmux/sdk';
+import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
 import styles from './style.css';
 
-// 顶部/底部扇形蕾丝花边（纯内联 SVG，无外部依赖）
-const LACE_SVG = encodeURIComponent(`
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="26" viewBox="0 0 48 26">
-  <path d="M0 0 H48 V10 C48 19 38 23 24 23 C10 23 0 19 0 10 Z" fill="#fffafd"/>
-  <path d="M0 10 C0 19 10 23 24 23 C38 23 48 19 48 10" fill="none" stroke="#c8aeb2" stroke-width="1.6"/>
-  <path d="M4 9 C4 16 12 19 24 19 C36 19 44 16 44 9" fill="none" stroke="#ffd6e5" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
-  <circle cx="24" cy="11" r="2.2" fill="#ffc4d8"/>
-  <circle cx="15" cy="9.5" r="1.3" fill="#ffe0eb"/>
-  <circle cx="33" cy="9.5" r="1.3" fill="#ffe0eb"/>
-</svg>
-`);
-
-// 进度条粉色填充内部的小蝴蝶结暗纹
-const MINI_BOW_PATTERN_SVG = encodeURIComponent(`
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18" viewBox="0 0 32 18">
-  <path d="M16 9 L10 5.5 C8.8 4.8 8 5.6 8 7 V11 C8 12.4 8.8 13.2 10 12.5 Z" fill="#f7b6ce" opacity="0.55"/>
-  <path d="M16 9 L22 5.5 C23.2 4.8 24 5.6 24 7 V11 C24 12.4 23.2 13.2 22 12.5 Z" fill="#f7b6ce" opacity="0.55"/>
-  <circle cx="16" cy="9" r="2.2" fill="#f29ebb" opacity="0.65"/>
-</svg>
-`);
-
-
 // 蝴蝶结 SVG 生成（支持粉色与奶白色两种填充）
+/**
+ * @param {string} className
+ * @param {string} fillHex
+ * @param {string} innerHex
+ * @param {boolean} [withTails]
+ * @returns {SVGSVGElement}
+ */
 function createBowSvg(className, fillHex, innerHex, withTails = false) {
     const wrap = document.createElement('div');
     wrap.innerHTML = `
@@ -40,15 +25,39 @@ function createBowSvg(className, fillHex, innerHex, withTails = false) {
             <rect x="19.5" y="10" width="7" height="8" rx="3.5" fill="${fillHex}" stroke="#b89a9e" stroke-width="1.8"/>
         </svg>
     `.trim();
-    return wrap.firstElementChild;
+    return /** @type {SVGSVGElement} */ (wrap.firstElementChild);
 }
+
+const TOOLBAR_THEME_VARS = {
+    bg: 'linear-gradient(180deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 235, 243, 0.94) 100%)',
+    backdrop: 'blur(10px)',
+    border: '2px solid #bfa3a7',
+    radius: '22px',
+    shadow: '0 0 0 3px #ffffff, 0 8px 22px rgba(191, 163, 167, 0.35)',
+    'btn-size': '36px',
+    'icon-size': '18px',
+    'btn-bg': 'rgba(255, 255, 255, 0.72)',
+    'btn-color': '#8c6b70',
+    'btn-hover-bg': '#ffe0ec',
+    'btn-active-bg': '#ffb8d1',
+    'btn-active-color': '#6e4e53',
+    'sep-color': 'rgba(191, 163, 167, 0.45)',
+};
 
 export default definePlugin({
     id: 'scrmux.theme.pinkribbon',
+    name: 'Pink Ribbon & Lace',
+    version: '1.1.0',
+    scope: 'global',
+    exclusiveSlots: ['status-overlay', 'toolbar-theme'],
+    permissions: [PERMISSIONS.UI_OVERLAY, PERMISSIONS.UI_TOOLBAR],
 
     setup(ctx) {
         ctx.ui.injectStyle(styles);
 
+        // =====================================================================
+        // 1. 全屏状态遮罩层（status-overlay 槽位）
+        // =====================================================================
         const layer = ctx.ui.createOverlay('scrmux-lace-layer');
         layer.style.cssText = '';
 
@@ -114,11 +123,10 @@ export default definePlugin({
         center.append(barWrap, labelRow, subEl, reloadBtn);
         layer.append(topTrim, center, bottomTrim);
 
-        let slotActive = false;
-        let isUnmounting = false;
+        let overlaySlotActive = false;
 
         function renderSnapshot(snapshot) {
-            if (!slotActive) {
+            if (!overlaySlotActive) {
                 layer.classList.add('is-hidden');
                 return;
             }
@@ -153,30 +161,56 @@ export default definePlugin({
         }
 
         const overlayMode = ctx.input.registerMode(
-            'pastel-lace',
+            'pastel-lace-overlay',
             {
                 onActivate() {
-                    slotActive = true;
+                    overlaySlotActive = true;
                     renderSnapshot(ctx.session.getState());
                 },
                 onDeactivate() {
-                    slotActive = false;
+                    overlaySlotActive = false;
                     layer.classList.add('is-hidden');
                 },
             },
             'status-overlay'
         );
 
-        // 外部主题直接抢占激活权，覆盖内置默认层
+        // =====================================================================
+        // 2. 浮动工具栏外观定制（toolbar-theme 槽位）
+        // =====================================================================
+        let disposeToolbarBow = null;
+
+        const toolbarMode = ctx.input.registerMode(
+            'pastel-lace-toolbar',
+            {
+                onActivate() {
+                    ctx.ui.toolbar.addClass('scrmux-lace-toolbar');
+                    ctx.ui.toolbar.setVars(TOOLBAR_THEME_VARS);
+
+                    // 在工具栏顶部（横排时为左侧）挂载带飘带的小蝴蝶结装饰
+                    const crestBow = createBowSvg('toolbar-crest', '#ffd3e3', '#ffebf2', true);
+                    disposeToolbarBow = ctx.ui.toolbar.addChrome(crestBow, 'before');
+                },
+                onDeactivate() {
+                    ctx.ui.toolbar.removeClass('scrmux-lace-toolbar');
+                    const resetVars = Object.fromEntries(
+                        Object.keys(TOOLBAR_THEME_VARS).map((k) => [k, null])
+                    );
+                    ctx.ui.toolbar.setVars(resetVars);
+                    disposeToolbarBow?.();
+                    disposeToolbarBow = null;
+                },
+            },
+            'toolbar-theme'
+        );
+
+        // 外部主题同时抢占 status-overlay 与 toolbar-theme 两个槽位
         overlayMode.activate();
+        toolbarMode.activate();
 
         ctx.session.onStateChange(
             (snapshot) => renderSnapshot(snapshot),
             { immediate: true }
         );
-
-        ctx.onCleanup(() => {
-            isUnmounting = true;
-        });
     },
 });

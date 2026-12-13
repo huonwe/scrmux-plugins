@@ -245,3 +245,110 @@
         opacity: 1;
     }
 }
+
+/* =========================================================================
+   Pink Ribbon Floating Toolbar Theme
+   ========================================================================= */
+
+.controls-container.scrmux-lace-toolbar {
+    --scrmux-tb-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 235, 243, 0.94) 100%);
+    --scrmux-tb-backdrop: blur(10px);
+    --scrmux-tb-border: 2px solid #bfa3a7;
+    --scrmux-tb-radius: 22px;
+    --scrmux-tb-shadow:
+        0 0 0 3px #ffffff,
+        0 8px 22px rgba(191, 163, 167, 0.35);
+    --scrmux-tb-padding: 8px 6px;
+    --scrmux-tb-gap: 6px;
+    --scrmux-tb-btn-size: 36px;
+    --scrmux-tb-icon-size: 18px;
+    --scrmux-tb-btn-bg: rgba(255, 255, 255, 0.72);
+    --scrmux-tb-btn-color: #8c6b70;
+    --scrmux-tb-btn-hover-bg: #ffe0ec;
+    --scrmux-tb-btn-active-bg: #ffb8d1;
+    --scrmux-tb-btn-active-color: #6e4e53;
+    --scrmux-tb-sep-color: rgba(191, 163, 167, 0.45);
+
+    background: var(--scrmux-tb-bg);
+    border: var(--scrmux-tb-border);
+    border-radius: var(--scrmux-tb-radius);
+    box-shadow: var(--scrmux-tb-shadow);
+    padding: var(--scrmux-tb-padding);
+}
+
+.controls-container.scrmux-lace-toolbar[data-orientation='horizontal'] {
+    --scrmux-tb-bg: linear-gradient(90deg, rgba(255, 250, 252, 0.94) 0%, rgba(255, 235, 243, 0.94) 100%);
+    --scrmux-tb-padding: 6px 8px;
+}
+
+/* 顶部/侧边注入的蝴蝶结徽章 */
+.scrmux-lace-bow.toolbar-crest {
+    position: relative;
+    width: 34px;
+    height: 26px;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+    filter:
+        drop-shadow(0 0 1.5px #ffffff)
+        drop-shadow(0 2px 4px rgba(185, 152, 157, 0.25));
+}
+
+.controls-container.scrmux-lace-toolbar[data-orientation='horizontal'] .scrmux-lace-bow.toolbar-crest {
+    margin-bottom: 0;
+    margin-right: 4px;
+}
+
+/* 工具栏内部按钮样式 */
+.controls-container.scrmux-lace-toolbar .control-btn {
+    width: var(--scrmux-tb-btn-size);
+    height: var(--scrmux-tb-btn-size);
+    border-radius: 50%;
+    background: var(--scrmux-tb-btn-bg);
+    color: var(--scrmux-tb-btn-color);
+    border: 1.5px solid rgba(191, 163, 167, 0.42);
+    box-shadow: 0 2px 6px rgba(191, 163, 167, 0.16);
+    transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.controls-container.scrmux-lace-toolbar .control-btn:hover {
+    background: var(--scrmux-tb-btn-hover-bg);
+    border-color: #bfa3a7;
+    transform: translateY(-1px) scale(1.04);
+}
+
+.controls-container.scrmux-lace-toolbar .control-btn:active {
+    transform: scale(0.95);
+}
+
+.controls-container.scrmux-lace-toolbar .control-btn.active {
+    background: var(--scrmux-tb-btn-active-bg);
+    color: var(--scrmux-tb-btn-active-color);
+    border-color: #a9898e;
+    box-shadow:
+        0 0 0 2px #ffffff,
+        0 3px 8px rgba(184, 154, 158, 0.32);
+}
+
+.controls-container.scrmux-lace-toolbar .control-btn svg {
+    width: var(--scrmux-tb-icon-size);
+    height: var(--scrmux-tb-icon-size);
+}
+
+/* 分隔线（虚线蕾丝针脚风格） */
+.controls-container.scrmux-lace-toolbar .control-separator {
+    background: transparent;
+}
+
+.controls-container.scrmux-lace-toolbar[data-orientation='vertical'] .control-separator {
+    width: 68%;
+    height: 0;
+    border-top: 1.5px dashed var(--scrmux-tb-sep-color);
+    margin: 3px 0;
+}
+
+.controls-container.scrmux-lace-toolbar[data-orientation='horizontal'] .control-separator {
+    width: 0;
+    height: 68%;
+    border-left: 1.5px dashed var(--scrmux-tb-sep-color);
+    margin: 0 3px;
+}

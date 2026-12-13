@@ -51,7 +51,7 @@ declare module '@scrmux/sdk' {
         setVars(vars: Record<string, string | null | undefined>): void;
         addClass(...tokens: string[]): void;
         removeClass(...tokens: string[]): void;
-        addChrome(element: HTMLElement, slot?: 'before' | 'after' | 'backdrop'): () => void;
+        addChrome(element: Element, slot?: 'before' | 'after' | 'backdrop'): () => void;
         setOrientation(orientation: ToolbarOrientation): void;
         setAnchor(anchor: ToolbarAnchor, offsetRatio?: number): void;
         setPosition(pos: { x: number; y: number }): void;
