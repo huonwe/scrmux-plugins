@@ -10,6 +10,7 @@ import styles_ocr_translate from './style-ocr-translate.css';
 import styles_toolbar_layout from './style-toolbar-layout.css';
 import styles_plugin_store from './style-plugin-store.css';
 import styles_statistics from './style-statistics.css';
+import styles_mcp_agent from './style-mcp-agent.css';
 /**
  * 蝴蝶结 SVG 生成（支持粉色与奶白色两种填充）
  * @param {string} className
@@ -71,6 +72,7 @@ export default definePlugin({
         ctx.ui.injectStyle(styles_toolbar_layout);
         ctx.ui.injectStyle(styles_plugin_store);
         ctx.ui.injectStyle(styles_statistics);
+        ctx.ui.injectStyle(styles_mcp_agent);
 
         // =====================================================================
         // 1. 全屏状态遮罩层（status-overlay 槽位）

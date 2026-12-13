@@ -1,0 +1,194 @@
+/* =========================================================================
+   Pink Ribbon Override: Vision LLM MCP Agent (scrmux.official.mcp-client)
+   ========================================================================= */
+
+#screen-container .scrmux-agent-win {
+    --scrmux-agent-bg: linear-gradient(180deg, rgba(255, 250, 252, 0.96) 0%, rgba(255, 237, 244, 0.96) 100%);
+    --scrmux-agent-header-bg: rgba(255, 255, 255, 0.65);
+    --scrmux-agent-surface: rgba(255, 255, 255, 0.78);
+    --scrmux-agent-border: 1.5px solid rgba(191, 163, 167, 0.42);
+    --scrmux-agent-radius: 22px;
+    --scrmux-agent-shadow:
+        0 0 0 3px #ffffff,
+        0 18px 44px rgba(191, 163, 167, 0.4);
+    --scrmux-agent-text: #7d5c61;
+    --scrmux-agent-muted: #9e7e83;
+    --scrmux-agent-accent: #ffb8d1;
+    --scrmux-agent-accent-text: #6e4e53;
+    --scrmux-agent-user-bg: linear-gradient(180deg, #ffe2ee 0%, #ffd2e4 100%);
+    --scrmux-agent-assistant-bg: rgba(255, 255, 255, 0.86);
+
+    border: 2px solid #bfa3a7;
+    font-family: "Hiragino Maru Gothic ProN", "Quicksand", "Nunito", "PingFang SC", "Microsoft YaHei", rounded, sans-serif;
+}
+
+/* 顶部标题栏 */
+#screen-container .scrmux-agent-win .scrmux-agent-header {
+    height: 44px;
+    border-bottom: 1.5px dashed rgba(191, 163, 167, 0.45);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-title {
+    color: #6e4e53;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-mcp-badge {
+    border-color: rgba(217, 155, 82, 0.42);
+    background: rgba(246, 185, 104, 0.28);
+    color: #9c6224;
+    font-weight: 700;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-mcp-badge.is-connected {
+    border-color: rgba(72, 187, 120, 0.38);
+    background: rgba(104, 211, 145, 0.24);
+    color: #2f7a53;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-mcp-badge.is-error {
+    border-color: rgba(225, 107, 134, 0.42);
+    background: rgba(244, 114, 140, 0.2);
+    color: #b83b58;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-icon-btn {
+    border-radius: 50%;
+    border: 1px solid rgba(191, 163, 167, 0.38);
+    background: rgba(255, 255, 255, 0.85);
+    color: #8c6b70;
+    box-shadow: 0 2px 5px rgba(191, 163, 167, 0.14);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-icon-btn:hover {
+    background: #ffe0ec;
+    border-color: #bfa3a7;
+    color: #6e4e53;
+}
+
+/* 消息滚动区 */
+#screen-container .scrmux-agent-win .scrmux-agent-messages {
+    scrollbar-color: rgba(191, 163, 167, 0.55) transparent;
+}
+
+/* 思考过程折叠框 */
+#screen-container .scrmux-agent-win .scrmux-agent-thinking {
+    border-radius: 14px;
+    border: 1.5px dashed rgba(191, 163, 167, 0.52);
+    background: rgba(255, 255, 255, 0.62);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-thinking.is-thinking .scrmux-agent-thinking-header {
+    color: #b85d84;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-thinking-body {
+    border-top: 1px dashed rgba(191, 163, 167, 0.38);
+    color: #8c6b70;
+}
+
+/* 消息气泡与截图预览 */
+#screen-container .scrmux-agent-win .scrmux-agent-msg-bubble {
+    border-radius: 16px;
+    box-shadow: 0 3px 10px rgba(191, 163, 167, 0.14);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-msg--user .scrmux-agent-msg-bubble {
+    border-color: rgba(232, 121, 167, 0.52);
+    color: #6e4e53;
+    font-weight: 600;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-msg--error .scrmux-agent-msg-bubble {
+    background: rgba(255, 228, 234, 0.88);
+    border-color: rgba(225, 107, 134, 0.45);
+    color: #b83b58;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-msg-img {
+    border-radius: 12px;
+    border: 1.5px solid #bfa3a7;
+    box-shadow: 0 2px 8px rgba(191, 163, 167, 0.22);
+}
+
+/* MCP 工具调用卡片 */
+#screen-container .scrmux-agent-win .scrmux-agent-tool-card {
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(191, 163, 167, 0.12);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-tool-card.is-running {
+    border-color: #ff9ec7;
+    background: rgba(255, 235, 243, 0.78);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-tool-card.is-running .scrmux-agent-tool-header {
+    color: #b85d84;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-tool-card.is-error {
+    border-color: rgba(225, 107, 134, 0.5);
+    background: rgba(255, 228, 234, 0.72);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-tool-card.is-error .scrmux-agent-tool-header {
+    color: #b83b58;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-tool-header {
+    color: #7d5c61;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-tool-body {
+    border-top: 1px dashed rgba(191, 163, 167, 0.4);
+    background: rgba(255, 250, 252, 0.85);
+    color: #8c6b70;
+}
+
+/* 底部输入区 */
+#screen-container .scrmux-agent-win .scrmux-agent-footer {
+    border-top: 1.5px dashed rgba(191, 163, 167, 0.45);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-screen-toggle input {
+    accent-color: #ff9ec7;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-input {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #6e4e53;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-input::placeholder {
+    color: #b5989d;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-input:focus {
+    border-color: #ff9ec7;
+    box-shadow: 0 0 0 2px rgba(255, 158, 199, 0.24);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-send-btn {
+    border-radius: 999px;
+    border: 1.5px solid #bfa3a7;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(255, 158, 199, 0.35);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-send-btn:hover {
+    opacity: 1;
+    background: #ffa3c4;
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-send-btn.is-stop {
+    border-color: #d66883;
+    background: #ffd1dc;
+    color: #b83b58;
+    box-shadow: 0 3px 10px rgba(225, 107, 134, 0.28);
+}
+
+#screen-container .scrmux-agent-win .scrmux-agent-send-btn.is-stop:hover {
+    background: #ffc0d0;
+}
