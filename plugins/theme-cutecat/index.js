@@ -101,11 +101,6 @@ function createToolbarCatEars() {
 
 export default definePlugin({
     id: 'scrmux.theme.cutecat',
-    name: 'CuteCat Neko TV',
-    version: '1.1.0',
-    scope: 'global',
-    exclusiveSlots: ['status-overlay', 'toolbar-theme'],
-    permissions: [PERMISSIONS.UI_OVERLAY, PERMISSIONS.UI_TOOLBAR],
 
     setup(ctx) {
         ctx.ui.injectStyle(styles);
