@@ -3,7 +3,7 @@ import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
 import styles from './style.css';
 import styles_share from './style-share.css';
 import styles_cursor from './style-cursor.css';
-import styles_floatingtoolbar from './style-floatingtoolbar.css';
+import styles_toolbar from './style-toolbar.css';
 import styles_android_file from './style-android-file.css';
 import styles_webterminal from './style-webterminal.css';
 import styles_ocr_translate from './style-ocr-translate.css';
@@ -60,7 +60,7 @@ export default definePlugin({
         ctx.ui.injectStyle(styles);
         ctx.ui.injectStyle(styles_share);
         ctx.ui.injectStyle(styles_cursor);
-        ctx.ui.injectStyle(styles_floatingtoolbar);
+        ctx.ui.injectStyle(styles_toolbar);
         ctx.ui.injectStyle(styles_android_file);
         ctx.ui.injectStyle(styles_webterminal);
         ctx.ui.injectStyle(styles_ocr_translate);
