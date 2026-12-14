@@ -105,7 +105,7 @@
 }
 
 /* 折叠组末尾指示线高亮 */
-.toolbar-container.scrmux-theme-pinkribbon-toolbar[data-orientation='vertical'] .scrmux-tb-sep.scrmux-tb-fold-end {
+/* .toolbar-container.scrmux-theme-pinkribbon-toolbar[data-orientation='vertical'] .scrmux-tb-sep.scrmux-tb-fold-end {
     border-top: 2px solid #ff7eb3;
     opacity: 1;
     filter: drop-shadow(0 0 4px rgba(255, 126, 179, 0.75));
@@ -115,4 +115,11 @@
     border-left: 2px solid #ff7eb3;
     opacity: 1;
     filter: drop-shadow(0 0 4px rgba(255, 126, 179, 0.75));
+} */
+
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-sep.scrmux-tb-fold-end {
+    background: transparent;
+    border-color: var(--scrmux-tb-fold-accent, #ff85b3);
+    opacity: 0.9;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--scrmux-tb-fold-accent, #ff85b3) 45%, transparent));
 }
