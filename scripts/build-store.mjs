@@ -45,6 +45,10 @@ function validateManifest(manifest, dirName) {
         errors.push('Namespace "scrmux.builtin.*" is reserved for core plugins');
     }
 
+    if (manifest.sdkVersion !== undefined && typeof manifest.sdkVersion !== 'string') {
+        errors.push('"sdkVersion" must be a string');
+    }
+
     for (const field of ['name', 'version', 'description', 'author']) {
         if (!manifest[field] || typeof manifest[field] !== 'string') {
             errors.push(`Missing required string field "${field}"`);
@@ -74,8 +78,29 @@ async function computeSriHash(filePath) {
     return `sha384-${hash}`;
 }
 
+async function resolveRepoSdkVersion() {
+    if (process.env.SDK_VERSION) {
+        return String(process.env.SDK_VERSION).trim();
+    }
+
+    // 从仓库自带的 packages/sdk-types/index.d.ts 提取 SDK_VERSION 字面量
+    try {
+        const dtsPath = path.join(ROOT_DIR, 'packages', 'sdk-types', 'index.d.ts');
+        const dtsContent = await fs.readFile(dtsPath, 'utf8');
+        const match = dtsContent.match(/export\s+const\s+SDK_VERSION\s*:\s*['"]([^'"]+)['"]/);
+        if (match?.[1]) {
+            return match[1].trim();
+        }
+    } catch {
+        // ignore
+    }
+
+    return '';
+}
+
 async function buildStore() {
     const { baseUrl } = parseArgs();
+    const repoSdkVersion = await resolveRepoSdkVersion();
 
     await fs.rm(DIST_DIR, { recursive: true, force: true });
     await fs.mkdir(path.join(DIST_DIR, 'plugins'), { recursive: true });
@@ -134,6 +159,7 @@ async function buildStore() {
             id: manifest.id,
             name: manifest.name,
             version: manifest.version,
+            sdkVersion: (manifest.sdkVersion || repoSdkVersion || '').trim(),
             description: manifest.description,
             author: manifest.author,
             category: manifest.category || 'general',
@@ -153,9 +179,10 @@ async function buildStore() {
         console.log(`✓ Built ${manifest.id}@${manifest.version} -> ${relativePath}`);
     }
 
-    const registry = {
+const registry = {
         schemaVersion: 1,
         generatedAt: new Date().toISOString(),
+        ...(repoSdkVersion ? { sdkVersion: repoSdkVersion } : {}),
         total: registryItems.length,
         plugins: registryItems,
     };

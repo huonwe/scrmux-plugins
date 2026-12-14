@@ -1,6 +1,6 @@
 // packages/sdk-types/index.d.ts
 declare module '@scrmux/sdk' {
-    export const SDK_VERSION: string;
+    export const SDK_VERSION: '1.0.0';
 
     export const PACKET_TYPE: Readonly<{
         MOUSE: 0x01;
