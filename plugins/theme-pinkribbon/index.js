@@ -56,12 +56,6 @@ const TOOLBAR_THEME_VARS = {
 
 export default definePlugin({
     id: 'scrmux.theme.pinkribbon',
-    name: 'Pink Ribbon & Lace',
-    version: '1.2.0',
-    scope: 'global',
-    exclusiveSlots: ['status-overlay', 'toolbar-theme'],
-    permissions: [PERMISSIONS.UI_OVERLAY, PERMISSIONS.UI_TOOLBAR],
-
     setup(ctx) {
         ctx.ui.injectStyle(styles);
         ctx.ui.injectStyle(styles_share);
