@@ -103,3 +103,10 @@
     border-left: 1.5px dashed var(--scrmux-tb-sep-color);
     margin: 0 3px;
 }
+
+.toolbar-container.scrmux-theme-pinkribbon-toolbar .scrmux-tb-sep.scrmux-tb-fold-end {
+    background: transparent;
+    border-color: var(--scrmux-tb-fold-accent, #ff85b3);
+    opacity: 0.9;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--scrmux-tb-fold-accent, #ff85b3) 45%, transparent));
+}
