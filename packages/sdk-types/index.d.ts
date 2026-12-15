@@ -1,6 +1,6 @@
 // packages/sdk-types/index.d.ts
 declare module '@scrmux/sdk' {
-    export const SDK_VERSION: '1.0.0';
+    export const SDK_VERSION: '1.0.1';
 
     export const PACKET_TYPE: Readonly<{
         MOUSE: 0x01;
@@ -47,7 +47,7 @@ declare module '@scrmux/sdk' {
     }
 
     export interface PluginToolbarController {
-        getState(): ToolbarState;
+        getToolbarState(): ToolbarState;
         setVars(vars: Record<string, string | null | undefined>): void;
         addClass(...tokens: string[]): void;
         removeClass(...tokens: string[]): void;
@@ -358,7 +358,8 @@ declare module '@scrmux/sdk' {
             /** 发送原始二进制帧，需要 'net:raw' 权限 */
             sendRaw(packet: ArrayBuffer | ArrayBufferView, ordered?: boolean): void;
             ping(timeoutMs?: number): Promise<number | null>;
-            getStats(): Promise<RTCStatsReport | null>;
+            requestRemoteRTT(): void;
+            getWebRTCStats(): Promise<RTCStatsReport | null>;
         }>;
 
         readonly ui: Readonly<{
@@ -434,6 +435,8 @@ declare module '@scrmux/sdk' {
             getStreamWorker(): Worker | undefined;
             /** 获取当前会话连接状态快照 */
             getState(): SessionStateSnapshot;
+            /** 获取远程统计信息 */
+            getRemoteStats(): number | null;
             /** 监听会话状态流转（默认 immediate: true 立即回调一次当前状态） */
             onStateChange(
                 callback: (snapshot: SessionStateSnapshot) => void,
