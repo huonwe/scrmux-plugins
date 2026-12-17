@@ -1,6 +1,6 @@
 # scrmux-plugins
 
-The official and community plugin repository for [scrmux](https://github.com/huonwe/scrmux). This repository hosts dynamically installable frontend capability extensions and automatically builds the `registry.json` index consumed by the client Plugin Store.
+The official and community plugin repository for [scrmux](https://github.com/scrmux/scrmux). This repository hosts dynamically installable frontend capability extensions and automatically builds the `registry.json` index consumed by the client Plugin Store.
 
 ---
 
