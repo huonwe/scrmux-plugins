@@ -30,10 +30,9 @@ function buildStartAppPacket(appName) {
         );
     }
 
-    const packet = new Uint8Array(2 + nameBytes.length);
+    const packet = new Uint8Array(1 + nameBytes.length);
     packet[0] = SCRCPY_MSG_TYPE_START_APP;
-    packet[1] = nameBytes.length;
-    packet.set(nameBytes, 2);
+    packet.set(nameBytes, 1);
     return packet;
 }
 
