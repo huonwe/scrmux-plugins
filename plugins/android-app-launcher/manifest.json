@@ -1,0 +1,27 @@
+{
+  "id": "scrmux.official.android-app-launcher",
+  "name": "Android App Launcher",
+  "version": "1.0.0",
+  "description": "List installed third-party Android apps and launch them directly via scrcpy.",
+  "author": "scrmux",
+  "category": "utilities",
+  "tags": ["android", "scrcpy", "apps", "launcher"],
+  "iconPath": "M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z",
+  "entry": "./index.js",
+  "match": {
+    "platforms": ["android"],
+    "abilities": ["can_input"],
+    "protocols": ["scrcpy"],
+    "requiredPermissionMask": 3
+  },
+  "permissions": ["ui:toolbar", "net:raw"],
+  "toolbarButtons": [
+    {
+      "id": "android-apps-btn",
+      "title": "App Launcher",
+      "titleKey": "app_launcher",
+      "iconPath": "M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z",
+      "toggle": true
+    }
+  ]
+}

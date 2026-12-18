@@ -1,0 +1,184 @@
+.scrmux-android-app-launcher-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 950;
+    width: min(380px, calc(100vw - 24px));
+    max-height: min(520px, calc(100vh - 24px));
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(20, 22, 28, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f1f5f9;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    overflow: hidden;
+    user-select: none;
+}
+
+.scrmux-android-app-launcher-panel[hidden] {
+    display: none;
+}
+
+.scrmux-android-app-launcher-panel.is-dragging {
+    cursor: grabbing;
+}
+
+.scrmux-android-app-launcher-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: grab;
+}
+
+.scrmux-android-app-launcher-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.scrmux-android-app-launcher-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.scrmux-android-app-launcher-icon-btn {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(241, 245, 249, 0.8);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.scrmux-android-app-launcher-icon-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.scrmux-android-app-launcher-icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.scrmux-android-app-launcher-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.scrmux-android-app-launcher-search {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    font-size: 12.5px;
+    outline: none;
+    user-select: text;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.scrmux-android-app-launcher-search::placeholder {
+    color: rgba(203, 213, 225, 0.55);
+}
+
+.scrmux-android-app-launcher-search:focus {
+    border-color: rgba(96, 165, 250, 0.7);
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.scrmux-android-app-launcher-count {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: rgba(203, 213, 225, 0.65);
+    font-variant-numeric: tabular-nums;
+}
+
+.scrmux-android-app-launcher-status {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: rgba(203, 213, 225, 0.8);
+}
+
+.scrmux-android-app-launcher-status:empty {
+    display: none;
+}
+
+.scrmux-android-app-launcher-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.scrmux-android-app-launcher-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #e2e8f0;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.scrmux-android-app-launcher-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.scrmux-android-app-launcher-item:active {
+    background: rgba(96, 165, 250, 0.22);
+}
+
+.scrmux-android-app-launcher-item-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.scrmux-android-app-launcher-item-action {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: rgba(148, 163, 184, 0.7);
+    transition: color 0.12s ease, transform 0.12s ease;
+}
+
+.scrmux-android-app-launcher-item:hover .scrmux-android-app-launcher-item-action {
+    color: #60a5fa;
+    transform: translateX(2px);
+}
