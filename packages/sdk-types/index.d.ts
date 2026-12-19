@@ -1,6 +1,6 @@
 // packages/sdk-types/index.d.ts
 declare module '@scrmux/sdk' {
-    export const SDK_VERSION: '1.0.1';
+    export const SDK_VERSION: '1.1.0';
 
     export const PACKET_TYPE: Readonly<{
         MOUSE: 0x01;
@@ -107,20 +107,13 @@ declare module '@scrmux/sdk' {
     }
 
     export const PERMISSIONS: Readonly<{
-        INPUT_MOUSE: 'input:mouse';
-        INPUT_KEYBOARD: 'input:keyboard';
-        INPUT_TOUCH: 'input:touch';
-        INPUT_GAMEPAD: 'input:gamepad';
-        CLIPBOARD_READ: 'clipboard:read';
-        CLIPBOARD_WRITE: 'clipboard:write';
-        NET_CUSTOM: 'net:custom';
-        NET_RAW: 'net:raw';
-        SCREEN_READ: 'screen:read';
-        UI_TOOLBAR: 'ui:toolbar';
-        UI_TOOLBAR_LAYOUT: 'ui:toolbar-layout'; // 供可视化布局编辑器插件读取和修改按钮序列
-        UI_OVERLAY: 'ui:overlay';
-        STORAGE: 'storage';
-        SYSTEM: 'system';
+        INPUT: 'input',
+        CLIPBOARD: 'clipboard',
+        SCREEN: 'screen',
+        UI: 'ui',
+        NETWORK: 'network',
+        STORAGE: 'storage',
+        SYSTEM: 'system',
     }>;
 
     export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -342,7 +335,7 @@ declare module '@scrmux/sdk' {
                 buttons?: number
             ): void;
             sendGamepad(state: GamepadStatePayload): void;
-            sendUHID(packet: ArrayBuffer | ArrayBufferView, requiredPerm?: PermissionName): void;
+            sendUHID(packet: ArrayBuffer | ArrayBufferView): void;
             /** 发送 0x80..0xFE 自定义扩展包，需要 'net:custom' 权限 */
             sendCustom(opcode: number, payload?: Uint8Array | ArrayBuffer, ordered?: boolean): void;
             sendRotate(): void;

@@ -130,7 +130,7 @@ export default definePlugin({
         let rafId = null;
 
         function sendUHID(packet) {
-            ctx.net.sendUHID(packet, PERMISSIONS.INPUT_MOUSE);
+            ctx.net.sendUHID(packet);
         }
 
         function resetMovementAndButtons(sendReleaseReport = false) {
