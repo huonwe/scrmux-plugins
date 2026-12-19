@@ -236,7 +236,7 @@ export default definePlugin({
     version: '1.0.0',
     scope: 'global',
     exclusiveSlots: ['status-overlay', 'toolbar-theme'],
-    permissions: [PERMISSIONS.UI_OVERLAY, PERMISSIONS.UI_TOOLBAR],
+    permissions: [PERMISSIONS.UI],
 
     setup(ctx) {
         ctx.ui.injectStyle(styles);

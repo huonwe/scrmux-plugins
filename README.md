@@ -10,7 +10,7 @@ The official and community plugin repository for [scrmux](https://github.com/scr
 scrmux-plugins/
 ├── packages/
 │   └── sdk-types/
-│       └── index.d.ts        # @scrmux/sdk type declarations for checkJs validation
+│       └── index.d.ts        # @scrmux/sdk type declarations for checkJs / TS validation
 ├── plugins/                  # Plugin source directory (one subdirectory per plugin)
 │   └── <plugin-name>/
 │       ├── manifest.json     # Single source of truth for metadata, matching rules, permissions, toolbar buttons, and settings
@@ -24,7 +24,7 @@ scrmux-plugins/
 
 ## Quick Start: Creating a Minimal Plugin
 
-The example below walks through creating a `hello-toast` plugin that declares a button in the top control bar and displays a toast notification when clicked.
+The example below walks through creating a `hello-toast` plugin that declares a button in the floating control bar and displays a toast notification when clicked.
 
 ### 1. Create the Plugin Directory
 
@@ -39,7 +39,7 @@ Create a new folder at `plugins/hello-toast/` containing `manifest.json` and `in
   "id": "yourname.hello-toast",
   "name": "Hello Toast",
   "version": "1.0.0",
-  "description": "Adds a sample button to the top control bar and displays a toast notification.",
+  "description": "Adds a sample button to the control bar and displays a toast notification.",
   "author": "yourname",
   "category": "utilities",
   "tags": ["example", "toast"],
@@ -50,7 +50,7 @@ Create a new folder at `plugins/hello-toast/` containing `manifest.json` and `in
     "abilities": [],
     "protocols": []
   },
-  "permissions": ["ui:toolbar"],
+  "permissions": ["ui"],
   "toolbarButtons": [
     {
       "id": "hello-toast-btn",
@@ -103,7 +103,7 @@ export default definePlugin({
 });
 ```
 
-> **Standalone Single-File `.js` Distribution:** If you load a standalone `.js` URL directly without an accompanying `manifest.json`, include `name`, `version`, `permissions`, and `toolbarButtons` alongside `id` inside `definePlugin({ ... })`. When `manifest.json` is present, its `permissions` array acts as the strict security boundary.
+> **Standalone Single-File `.js` Distribution:** If you load a standalone `.js` URL directly without an accompanying `manifest.json`, include `name`, `version`, `permissions`, and `toolbarButtons` alongside `id` inside `definePlugin({ ... })`. When `manifest.json` is present, its `permissions` array takes precedence over any permissions declared in code.
 
 ---
 
@@ -130,7 +130,7 @@ Plugins can customize the full-screen `NOW LOADING`, `STANDBY`, and `NO SIGNAL` 
   "tags": ["overlay", "theme", "loading"],
   "icon": "data:image/svg+xml;utf8,<svg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231e1b2e'/><circle cx='32' cy='32' r='14' fill='%23ff9ec7'/></svg>",
   "entry": "./index.js",
-  "permissions": ["ui:overlay"]
+  "permissions": ["ui"]
 }
 ```
 
@@ -204,7 +204,7 @@ npm run preview     # Start local static server (defaults to http://localhost:41
 ### 2. Live-Load in the scrmux Client
 
 1. Open a `scrmux` remote control session and connect to a device.
-2. Click the **Plugin Store** icon in the top control bar and switch to the **Developer** tab.
+2. Click the **Plugin Store** icon in the control bar and switch to the **Developer** tab.
 3. Enter your local bundle URL and click **Load & Mount**:
    ```text
    http://localhost:4173/plugins/hello-toast/index.js
@@ -223,6 +223,7 @@ npm run preview     # Start local static server (defaults to http://localhost:41
 | `name` | `string` | Yes | Human-readable display name shown in the Plugin Store |
 | `version` | `string` | Yes | Semantic version string (e.g., `"1.0.0"`) |
 | `entry` | `string` | Yes | Relative path to the ESM entry file (e.g., `"./index.js"`) |
+| `sdkVersion` | `string` | No | Target `@scrmux/sdk` version (typically injected during build for compatibility checks) |
 | `description` | `string` | No | Short summary displayed on the store card |
 | `author` | `string` | No | Author handle or organization name |
 | `category` | `string` | No | Store category (e.g., `"utilities"`, `"input"`, `"theme"`) |
@@ -230,11 +231,12 @@ npm run preview     # Start local static server (defaults to http://localhost:41
 | `icon` | `string` | No | Full-color store icon (`https://`, relative path, or `data:image/...` URI). Takes precedence over `iconPath` |
 | `iconPath` | `string` | No | Monochrome 24×24 SVG `<path d="...">` string used when `icon` is omitted |
 | `scope` | `'session' \| 'global'` | No | Defaults to `'session'` (mounts after capability handshake, unmounts on disconnect). Set to `'global'` for persistent boot-time plugins |
-| `exclusiveSlot` | `string` | No | Mutual-exclusion group name (e.g., `"status-overlay"`). Enabling this plugin automatically disables other external plugins declaring the same `exclusiveSlot` |
+| `exclusiveSlot` | `string` | No | Single mutual-exclusion group name (e.g., `"status-overlay"`). Enabling this plugin automatically disables other external plugins declaring the same slot |
+| `exclusiveSlots` | `string[]` | No | Array form of `exclusiveSlot` when a plugin occupies multiple mutual-exclusion groups |
 | `match` | `object` | No | Target environment capability rules (ignored when `scope` is `'global'`) |
-| `permissions` | `string[]` | No | Sandbox permissions enforced by the host runtime |
-| `toolbarButtons` | `ToolbarButtonManifestItem[]` | No | Static declaration of toolbar buttons registered by the plugin (requires `'ui:toolbar'` in `permissions`) |
-| `settings` | `PluginSettingSchema[]` | No | Declarative settings schema rendered in the Plugin Store gear modal (backed by `ctx.storage`) |
+| `permissions` | `string[]` | No | Coarse-grained runtime capability permissions declared for the Plugin Store and enforced on `ctx` APIs |
+| `toolbarButtons` | `ToolbarButtonManifestItem[]` | No | Static declaration of toolbar buttons registered by the plugin (requires `'ui'` in `permissions`) |
+| `settings` | `PluginSettingField[]` | No | Declarative settings schema rendered in the Plugin Store gear modal (backed by `ctx.storage`) |
 
 ### Declarative Toolbar Buttons (`toolbarButtons`)
 
@@ -283,12 +285,12 @@ The `match` object in `manifest.json` declares which remote environments a `sess
 
 #### Session Permission Bitmask (`requiredPermissionMask`)
 
-`match.requiredPermissionMask` checks the user's granted session-level permission bits (distinct from the plugin sandbox `permissions` array):
+`match.requiredPermissionMask` checks the user's server-granted session permission bits (distinct from the plugin's client-side `permissions` declarations):
 
 | Bitmask (Binary) | Decimal (JSON) | Name | Granted Session Capabilities |
 | :--- | :--- | :--- | :--- |
 | `0b100` | `4` | **View** | Audio and video stream viewing access |
-| `0b010` | `2` | **Input** | All types of input injection access (mouse, keyboard, touch, gamepad/UHID) |
+| `0b010` | `2` | **Input** | All types of input injection access (mouse, keyboard, touch, pen, gamepad/UHID) |
 | `0b001` | `1` | **Advanced** | Elevated API access such as interactive shell and bidirectional Android file transfer |
 
 Combine bits with bitwise OR when multiple session capabilities are required (for example, `0b011` / `3` for **Input + Advanced**, or `0b111` / `7` for full session permissions). Because standard JSON does not support `0b` binary literals, always write the decimal integer in `manifest.json`.
@@ -297,23 +299,19 @@ Combine bits with bitwise OR when multiple session capabilities are required (fo
 
 ## Permissions Reference (`permissions`)
 
-All APIs involving input injection, network packets, screen pixel access, UI injection, and persistent storage are sandbox-guarded. Declare every required permission in `manifest.json`:
+Plugin `permissions` provide transparent capability declarations in the Plugin Store and runtime guardrails on `ctx` APIs. Declare every required permission in `manifest.json`:
 
-| SDK Constant (`PERMISSIONS.*`) | String Value | Description |
-| :--- | :--- | :--- |
-| `INPUT_MOUSE` | `'input:mouse'` | Access `#input-surface`, send mouse movement, clicks, wheel events, and request Pointer Lock |
-| `INPUT_KEYBOARD` | `'input:keyboard'` | Send keystrokes and screen rotation commands |
-| `INPUT_TOUCH` | `'input:touch'` | Access `#input-surface` and send single-touch, multi-touch, and scroll events |
-| `INPUT_GAMEPAD` | `'input:gamepad'` | Send virtual gamepad and UHID peripheral inputs |
-| `CLIPBOARD_READ` | `'clipboard:read'` | Read the remote device clipboard |
-| `CLIPBOARD_WRITE` | `'clipboard:write'` | Write text to the remote device clipboard |
-| `NET_CUSTOM` | `'net:custom'` | Send and receive custom plugin packets (Opcodes `0x80`–`0xFE`) |
-| `NET_RAW` | `'net:raw'` | Send raw binary frames directly over the control channel |
-| `SCREEN_READ` | `'screen:read'` | Access video canvases (`getRemoteCanvas`, `getSrCanvas`), SR stats, and the stream worker |
-| `UI_TOOLBAR` | `'ui:toolbar'` | Register and bind control bar buttons via `ctx.ui.addButton()` |
-| `UI_TOOLBAR_LAYOUT` | `'ui:toolbar-layout'` | Read and reorder control bar layout tokens (`getToolbarLayout`, `setToolbarLayout`, `resetToolbarLayout`) |
-| `UI_OVERLAY` | `'ui:overlay'` | Call `ctx.ui.createOverlay()` to render HUD layers over the video stream |
-| `STORAGE` | `'storage'` | Read and write isolated key-value pairs via `ctx.storage` |
+| SDK Constant (`PERMISSIONS.*`) | String Value | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `INPUT` | `'input'` | No | Access `#input-surface`, request Pointer Lock, and send mouse, keyboard, touch, pen, scroll, rotate, gamepad, and UHID inputs |
+| `CLIPBOARD` | `'clipboard'` | No | Read from and write to the remote device clipboard (`getClipboard`, `setClipboard`) |
+| `SCREEN` | `'screen'` | No | Access video canvases (`getRemoteCanvas`, `getSrCanvas`), super-resolution stats controls, and `session.getStreamWorker()` |
+| `UI` | `'ui'` | No | Register toolbar buttons, customize the floating toolbar (`ctx.ui.toolbar`), manage layout tokens, create overlays, and inject stylesheets |
+| `NETWORK` | `'network'` | No | Send/receive custom protocol packets (Opcodes `0x80`–`0xFE`) and send raw binary frames (`sendRaw`) |
+| `STORAGE` | `'storage'` | **Yes** | Read and write isolated per-plugin settings via `ctx.storage` (granted automatically; optional in `manifest.json`) |
+| `SYSTEM` | `'system'` | No | Reserved for host-internal system operations (e.g., `ctx.screen.syncInputSurfaceBounds()`) |
+
+> **Trust Model & Legacy Compatibility:** External plugins run as native ESM modules in the client page context (not an isolated iframe sandbox), while actual session access control is enforced server-side via `requiredPermissionMask`. Legacy fine-grained permissions from SDK `1.0.x` (such as `'input:mouse'`, `'ui:toolbar'`, `'screen:read'`, `'net:custom'`) are automatically mapped to their coarse-grained equivalents with a deprecation warning, but new plugins should always use the simplified names above.
 
 ---
 
@@ -321,21 +319,25 @@ All APIs involving input injection, network packets, screen pixel access, UI inj
 
 The `ctx` object passed to `setup(ctx)` exposes the following namespaces:
 
-- **`ctx.ui`**: `toast(msg, duration)`, `addButton(opts)` (requires `'ui:toolbar'`), `createOverlay(className)` (requires `'ui:overlay'`), `injectStyle(cssText)`, `onConfigure(callback)`, `getToolbarLayout()` / `setToolbarLayout(tokens)` / `resetToolbarLayout()` (requires `'ui:toolbar-layout'`). All DOM nodes, stylesheets, and custom configurator hooks registered through `ctx.ui` are tracked by the host and automatically removed when the plugin is disabled or uninstalled. *(Note: `ctx.ui.addSeparator()` is deprecated; separators and collapsible `fold:*` groups are managed via toolbar layout tokens.)*
-- **`ctx.net`**: `sendMouse(...)`, `sendKeyboard(...)`, `sendTouch(...)`, `sendScroll(...)`, `sendRotate()`, `sendGamepad(...)`, `sendUHID(...)`, `getClipboard()`, `setClipboard(text, paste)`, `sendCustom(opcode, payload)`, `onCustomPacket(opcode, cb)`, `sendRaw(packet, ordered)`, `getCapabilities()`, `getProtocol()`, `getSessionId()`, `ping(timeoutMs)`, `getStats()`.
-- **`ctx.screen`**: `getInputSurface()` (requires `'input:mouse'` or `'input:touch'`), `getRemoteCanvas()` (requires `'screen:read'`), `getSrCanvas()` (requires `'screen:read'`), `getContainer()`, `normalizeCoords(clientX, clientY)`, `getVideoResolution()`, `requestFullscreen()`, `requestPointerLock()`, `exitPointerLock()`, `isPointerLocked()`, `getSrStats()`, `setSrStatsEnabled(enabled)` (requires `'screen:read'`), `requestSrStats()` (requires `'screen:read'`).
-- **`ctx.input`**: `registerMode(modeId, { onActivate, onDeactivate }, slotName = 'pointer')`, `getActiveMode(slotName)`, `onSlotChange(slotName, listener)`. Coordinates mutually exclusive modes across named slots such as `'pointer'`, `'gamepad'`, and `'status-overlay'`.
-- **`ctx.session`**: `getState()`, `onStateChange(callback, { immediate: true })`, `getConfigValue(key)`, `getStreamWorker()` (requires `'screen:read'`). Tracks connection lifecycle transitions (`'idle' | 'loading' | 'streaming' | 'no-signal'`).
-- **`ctx.storage`**: `get(key, defaultValue)`, `set(key, value)`, `remove(key)`, `getAll()`, `clear()`, `onChange(callback)` (requires `'storage'`). Backed by an isolated per-plugin storage bucket (`scrmux:plugin-data:<pluginId>`) that integrates with declarative `settings` schemas in `manifest.json` and emits live change events when updated via the Plugin Store gear menu.
+- **`ctx.ui`**: `toast(msg, duration)`, `onConfigure(callback)`, `addButton(opts)` (`'ui'`), `createOverlay(className)` (`'ui'`), `injectStyle(cssText)` (`'ui'`), `injectStyleUrl(url)` (`'ui'`), `getToolbarLayout()` / `setToolbarLayout(tokens)` / `resetToolbarLayout()` (`'ui'`), and **`ctx.ui.toolbar`** (`getToolbarState`, `setVars`, `addClass`, `removeClass`, `addChrome`, `setOrientation`, `setAnchor`, `setPosition`, `setDraggable`, `on` — all require `'ui'`). All DOM nodes, styles, CSS variables, toolbar chrome, and configurator hooks registered through `ctx.ui` are tracked by the host and automatically cleaned up on unmount.
+- **`ctx.net`**:
+  - Input (`'input'`): `sendMouse(...)`, `sendKeyboard(...)`, `sendTouch(...)`, `sendPen(state)`, `sendScroll(...)`, `sendRotate()`, `sendGamepad(state)`, `sendUHID(packet)`.
+  - Clipboard (`'clipboard'`): `getClipboard(copyKey?)`, `setClipboard(text, paste?)`.
+  - Protocol (`'network'`): `sendCustom(opcode, payload?, ordered?)`, `onCustomPacket(opcode, (dataView, rawBuffer) => void)`, `sendRaw(packet, ordered?)`.
+  - Read-only / diagnostics: `getCapabilities()`, `getProtocol()`, `getSessionId()`, `ping(timeoutMs?)`, `requestRemoteRTT()`, `getWebRTCStats()`.
+- **`ctx.screen`**: `onResolutionChange(callback, { immediate: true })`, `getVideoResolution()`, `getContainer()`, `normalizeCoords(clientX, clientY)`, `requestFullscreen()`, `exitPointerLock()`, `isPointerLocked()`, `getSrStats()`, `getInputSurface()` (`'input'`), `requestPointerLock()` (`'input'`), `getRemoteCanvas()` (`'screen'`), `getSrCanvas()` (`'screen'`), `setSrStatsEnabled(enabled)` (`'screen'`), `requestSrStats()` (`'screen'`), `syncInputSurfaceBounds()` (`'system'`).
+- **`ctx.input`**: `registerMode(modeId, { onActivate, onDeactivate }, slotName = 'pointer')`, `getActiveMode(slotName?)`, `onSlotChange(slotName, listener)`. Coordinates mutually exclusive modes across named slots such as `'pointer'`, `'gamepad'`, and `'status-overlay'`.
+- **`ctx.session`**: `getState()`, `onStateChange(callback, { immediate: true })`, `getRemoteStats()`, `getConfigValue(key)`, `getCurrentDeviceUUID()`, `getStreamWorker()` (`'screen'`). Tracks connection lifecycle transitions (`'idle' | 'loading' | 'streaming' | 'connected' | 'no-signal'`).
+- **`ctx.storage`**: `get(key, defaultValue?)`, `set(key, value)`, `remove(key)`, `getAll()`, `clear()`, `onChange(callback)` (`'storage'`, granted by default). Backed by an isolated per-plugin storage bucket (`scrmux:plugin-data:<pluginId>`) that integrates with declarative `settings` schemas in `manifest.json` (falling back to each field's `default` when omitted) and emits live change events when updated via the Plugin Store gear menu or across browser tabs.
 - **`ctx.services`**: `register(name, handler)`, `invoke(name, ...args)`, `invokeStrict(name, ...args)`, `has(name)`, `emit(event, payload)`, `on(event, listener)` (inter-plugin service and event bus).
-- **`ctx.i18n`**: `t(key, paramsOrFallback, fallback)` (access host translations with optional fallback strings).
+- **`ctx.i18n`**: `t(key, paramsOrFallback?, fallback?)` (access host translations with optional parameter interpolation and fallback strings).
 
 ---
 
 ## Development Guidelines
 
 1. **Do not import host modules via relative paths:** Plugins are bundled independently. Aside from `@scrmux/sdk`, never import internal host paths such as `../screen.js` or `../connection.js`.
-2. **Bind input listeners to `ctx.screen.getInputSurface()`:** Underlying `<canvas>` elements have `pointer-events: none` and require `'screen:read'`. Input plugins should attach pointer, mouse, touch, and wheel listeners to `ctx.screen.getInputSurface()`, which automatically tracks active video bounds across 2D and super-resolution modes.
+2. **Bind input listeners to `ctx.screen.getInputSurface()`:** Underlying `<canvas>` elements have `pointer-events: none` and require `'screen'`. Input plugins should attach pointer, mouse, touch, pen, and wheel listeners to `ctx.screen.getInputSurface()` (requires `'input'`), which automatically tracks active video bounds across 2D and super-resolution modes.
 3. **Ensure zero-leak hot-swapping:** Always pass `{ signal: ctx.signal }` to DOM event listeners and register custom cleanup logic via `ctx.onCleanup()` so toggling or uninstalling a plugin leaves no lingering listeners, timers, or DOM nodes.
 4. **Default overlays to hidden:** Overlay layers created via `ctx.ui.createOverlay()` should start hidden (`display: none` or `visibility: hidden`) and only become visible when their mode is active and the session is not in `'streaming'` state, preventing mid-session installs from obstructing the video stream.
 5. **Verify before opening a Pull Request:** Ensure `npm run typecheck && npm run build` completes with zero errors. Once merged into the default branch, GitHub Actions automatically builds and publishes the updated store registry.

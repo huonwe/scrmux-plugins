@@ -3,17 +3,18 @@ declare module '@scrmux/sdk' {
     export const SDK_VERSION: '1.1.0';
 
     export const PACKET_TYPE: Readonly<{
-        KEYBOARD: 0x00, // 与 keyboard.js 中的 TYPE_KEY = 0x00 对齐
-        MOUSE: 0x01,
-        TOUCH: 0x02,
-        SCROLL: 0x03,
-        GET_CLIPBOARD: 0x08,
-        SET_CLIPBOARD: 0x09,
-        ROTATE: 0x0b,
-        START_ANDROID_APP: 0x10,
-        GAMEPAD: 0x20,
-        CUSTOM_MIN: 0x80,
-        CUSTOM_MAX: 0xfe,
+        KEYBOARD: 0x00; // 与 keyboard.js 中的 TYPE_KEY = 0x00 对齐
+        MOUSE: 0x01;
+        TOUCH: 0x02;
+        SCROLL: 0x03;
+        PEN: 0x04;
+        GET_CLIPBOARD: 0x08;
+        SET_CLIPBOARD: 0x09;
+        ROTATE: 0x0b;
+        START_ANDROID_APP: 0x10;
+        GAMEPAD: 0x20;
+        CUSTOM_MIN: 0x80;
+        CUSTOM_MAX: 0xfe;
     }>;
 
     export const INPUT_ACTION: Readonly<{
@@ -21,6 +22,7 @@ declare module '@scrmux/sdk' {
         UP: 1;
         MOVE: 2;
         CANCEL: 3;
+        HOVER: 4;
     }>;
 
     export const MOUSE_BUTTON: Readonly<{
@@ -31,6 +33,11 @@ declare module '@scrmux/sdk' {
         BACK: 8;
         FORWARD: 16;
     }>;
+
+    export interface VideoResolution {
+        width: number;
+        height: number;
+    }
 
     export type ToolbarAnchor = 'right' | 'left' | 'top' | 'bottom';
     export type ToolbarOrientation = 'vertical' | 'horizontal';
@@ -82,6 +89,7 @@ declare module '@scrmux/sdk' {
         min?: number;
         max?: number;
         step?: number;
+        rows?: number;
         placeholder?: string;
     }
 
@@ -103,7 +111,7 @@ declare module '@scrmux/sdk' {
         ? boolean
         : T;
 
-    export type SessionLifecycleState = 'idle' | 'loading' | 'streaming' | 'no-signal';
+    export type SessionLifecycleState = 'idle' | 'loading' | 'streaming' | 'connected' | 'no-signal';
 
     export interface SessionStateSnapshot {
         state: SessionLifecycleState;
@@ -111,17 +119,25 @@ declare module '@scrmux/sdk' {
         updatedAt: number;
     }
 
+    export interface RemoteStatsSnapshot {
+        remoteRTT: number | null;
+    }
+
     export const PERMISSIONS: Readonly<{
-        INPUT: 'input',
-        CLIPBOARD: 'clipboard',
-        SCREEN: 'screen',
-        UI: 'ui',
-        NETWORK: 'network',
-        STORAGE: 'storage',
-        SYSTEM: 'system',
+        INPUT: 'input';
+        CLIPBOARD: 'clipboard';
+        SCREEN: 'screen';
+        UI: 'ui';
+        NETWORK: 'network';
+        STORAGE: 'storage';
+        SYSTEM: 'system';
     }>;
 
     export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
+
+    /** 默认授予所有插件的权限（无需在 manifest.permissions 中声明） */
+    export const DEFAULT_GRANTED_PERMISSIONS: ReadonlyArray<PermissionName>;
+
     export type InputActionValue = (typeof INPUT_ACTION)[keyof typeof INPUT_ACTION];
 
     export type TargetPlatform = 'android' | 'linux' | 'windows' | 'macos' | 'other';
@@ -137,6 +153,7 @@ declare module '@scrmux/sdk' {
     export class PluginPermissionError extends Error {
         readonly pluginId: string;
         readonly permission: PermissionName;
+        readonly action: string;
         constructor(pluginId: string, permission: PermissionName, action: string);
     }
 
@@ -189,11 +206,11 @@ declare module '@scrmux/sdk' {
         toggle?: boolean;
     }
 
-
     export interface PluginManifest {
         id: string;
         name?: string;
         version?: string;
+        sdkVersion?: string;
         description?: string;
         author?: string;
         category?: string;
@@ -201,6 +218,11 @@ declare module '@scrmux/sdk' {
         settings?: PluginSettingField[];
         /** 设为 'global' 时在启动阶段常驻挂载，不依赖 capabilities 握手，且断连时不被销毁 */
         scope?: 'session' | 'global';
+        /** 系统内置标记（工具栏按钮自动归入 sep:system 之前） */
+        isSystem?: boolean;
+        /** 锁定启用状态，禁止被用户在界面或运行时禁用 */
+        locked?: boolean;
+        exclusiveSlot?: string;
         exclusiveSlots?: string[];
         /** 商店展示用的彩色图标 URL 或 data:image/...（优先级高于 iconPath） */
         icon?: string;
@@ -210,7 +232,6 @@ declare module '@scrmux/sdk' {
         match?: PluginMatchRule;
         permissions?: PermissionName[];
     }
-
 
     export interface GamepadStatePayload {
         controllerNumber?: number;
@@ -222,6 +243,17 @@ declare module '@scrmux/sdk' {
         ly?: number;
         rx?: number;
         ry?: number;
+    }
+
+    export interface PenStatePayload {
+        action: number;
+        toolType?: number;
+        buttons?: number;
+        posX?: number;
+        posY?: number;
+        pressure?: number;
+        rotation?: number;
+        tilt?: number;
     }
 
     export interface InputModeCallbacks {
@@ -252,6 +284,7 @@ declare module '@scrmux/sdk' {
         className?: string;
         onClick?: (event: MouseEvent) => void;
     }
+
     export type ToolbarToken =
         | `${string}:${string}` // 按钮: "<pluginId>:<buttonId>"
         | `sep:${string}`       // 普通分隔符: "sep:<uid>"
@@ -268,6 +301,7 @@ declare module '@scrmux/sdk' {
         toggle?: boolean;
         isSystem?: boolean;
         mounted?: boolean;
+        registered?: boolean;
         expanded?: boolean;
     }
 
@@ -280,36 +314,42 @@ declare module '@scrmux/sdk' {
         onCleanup(fn: () => void): void;
 
         readonly screen: Readonly<{
-            onResolutionChange(): void;
-            /** 需要 'screen:read' 权限 */
+            /** 监听视频流分辨率变化（默认 immediate: true，有当前值时立即回调一次） */
+            onResolutionChange(
+                callback: (resolution: VideoResolution) => void,
+                options?: { immediate?: boolean }
+            ): () => void;
+            /** 需要 'screen' 权限 */
             getRemoteCanvas(): HTMLCanvasElement | null;
-            /** 需要 'screen:read' 权限 */
+            /** 需要 'screen' 权限 */
             getSrCanvas(): HTMLCanvasElement | null;
-            /** 需要 'input:mouse' 或 'input:touch' 权限 */
+            /** 需要 'input' 权限 */
             getInputSurface(): HTMLElement | null;
             getContainer(): HTMLElement | null;
-            getVideoResolution(): { width: number; height: number } | undefined;
+            getVideoResolution(): VideoResolution | null | undefined;
             normalizeCoords(x: number, y: number): { x: number; y: number };
             requestFullscreen(): void;
-            /** 需要 'input:mouse' 权限 */
+            /** 需要 'input' 权限 */
             requestPointerLock(): void;
             exitPointerLock(): void;
             isPointerLocked(): boolean;
             getSrStats(): {
                 fps: number | null;
-                outputResolution: { width: number; height: number } | undefined;
+                outputResolution: VideoResolution | undefined;
             };
-            /** 需要 'screen:read' 权限 */
+            /** 需要 'screen' 权限 */
             setSrStatsEnabled(enabled: boolean): void;
-            /** 需要 'screen:read' 权限 */
+            /** 需要 'screen' 权限 */
             requestSrStats(): void;
+            /** 需要 'system' 权限 */
+            syncInputSurfaceBounds(): void;
         }>;
 
         readonly net: Readonly<{
             getProtocol(): 'webrtc' | 'websocket' | string | undefined;
             getSessionId(): string | undefined;
             getCapabilities(): RemoteCapabilities | undefined;
-            /** 需要 'input:mouse' 权限 */
+            /** 需要 'input' 权限 */
             sendMouse(
                 action: InputActionValue,
                 dx: number,
@@ -318,13 +358,14 @@ declare module '@scrmux/sdk' {
                 wheelX?: number,
                 wheelY?: number
             ): void;
-            /** 需要 'input:keyboard' 权限 */
+            /** 需要 'input' 权限 */
             sendKeyboard(
                 action: InputActionValue,
                 keyCode: number,
                 repeat?: number,
                 modifiers?: number
             ): void;
+            /** 需要 'input' 权限 */
             sendTouch(
                 action: InputActionValue,
                 ptrId: number,
@@ -333,16 +374,9 @@ declare module '@scrmux/sdk' {
                 pressure?: number,
                 buttons?: number
             ): void;
-            sendPen(
-                action: number,
-                toolType?: number, // PEN_TOOL.PEN
-                buttons?: number,
-                posX?: number,
-                posY?: number,
-                pressure?: number,
-                rotation?: number,
-                tilt?: number,
-            ): void;
+            /** 需要 'input' 权限 */
+            sendPen(state: PenStatePayload): void;
+            /** 需要 'input' 权限 */
             sendScroll(
                 x: number,
                 y: number,
@@ -350,21 +384,24 @@ declare module '@scrmux/sdk' {
                 vScroll: number,
                 buttons?: number
             ): void;
+            /** 需要 'input' 权限 */
             sendGamepad(state: GamepadStatePayload): void;
+            /** 需要 'input' 权限 */
             sendUHID(packet: ArrayBuffer | ArrayBufferView): void;
-            /** 发送 0x80..0xFE 自定义扩展包，需要 'net:custom' 权限 */
-            sendCustom(opcode: number, payload?: Uint8Array | ArrayBuffer, ordered?: boolean): void;
+            /** 需要 'input' 权限 */
             sendRotate(): void;
-            /** 请求远端设备发送剪贴板内容（协议 0x08），需要 'clipboard:read' 权限 */
+            /** 请求远端设备发送剪贴板内容（协议 0x08），需要 'clipboard' 权限 */
             getClipboard(copyKey?: number): void;
-            /** 向远端设备写入剪贴板内容（协议 0x09），需要 'clipboard:write' 权限 */
+            /** 向远端设备写入剪贴板内容（协议 0x09），需要 'clipboard' 权限 */
             setClipboard(text: string, paste?: boolean): void;
-            /** 监听来自远端的 0x80..0xFE 自定义扩展包，返回取消监听函数，需要 'net:custom' 权限 */
+            /** 发送 0x80..0xFE 自定义扩展包，需要 'network' 权限 */
+            sendCustom(opcode: number, payload?: Uint8Array | ArrayBuffer, ordered?: boolean): void;
+            /** 监听来自远端的 0x80..0xFE 自定义扩展包，返回取消监听函数，需要 'network' 权限 */
             onCustomPacket(
                 opcode: number,
-                callback: (payload: Uint8Array, opcode: number) => void
+                callback: (dataView: DataView, rawBuffer: ArrayBuffer) => void
             ): () => void;
-            /** 发送原始二进制帧，需要 'net:raw' 权限 */
+            /** 发送原始二进制帧，需要 'network' 权限 */
             sendRaw(packet: ArrayBuffer | ArrayBufferView, ordered?: boolean): void;
             ping(timeoutMs?: number): Promise<number | null>;
             requestRemoteRTT(): void;
@@ -376,14 +413,15 @@ declare module '@scrmux/sdk' {
             toast(message: string, duration?: number): void;
             /** 注册点击商店齿轮按钮时的自定义配置回调（卸载时自动注销） */
             onConfigure(callback: () => void): () => void;
-            /** 需要 'ui:toolbar' 权限 */
+            /** 需要 'ui' 权限 */
             addButton(options: ToolbarButtonOptions): HTMLButtonElement;
-            /** 在视频画面上方创建覆盖层容器（默认 pointer-events: none），需要 'ui:overlay' 权限 */
+            /** 在视频画面上方创建覆盖层容器（默认 pointer-events: none），需要 'ui' 权限 */
             createOverlay(className?: string): HTMLDivElement;
-            /** 注入作用域样式表，卸载时自动移除 */
+            /** 注入样式表，卸载时自动移除，需要 'ui' 权限 */
             injectStyle(cssText: string): HTMLStyleElement;
-
-            /** 以下三个方法需要 'ui:toolbar-layout' 权限（供布局编辑器插件使用） */
+            /** 通过外链注入样式表，卸载时自动移除，需要 'ui' 权限 */
+            injectStyleUrl(url: string): HTMLLinkElement;
+            /** 以下三个方法需要 'ui' 权限（供布局编辑器插件使用） */
             getToolbarLayout(): ToolbarLayoutEntry[];
             setToolbarLayout(tokens: ToolbarToken[]): void;
             resetToolbarLayout(): void;
@@ -416,19 +454,13 @@ declare module '@scrmux/sdk' {
         }>;
 
         readonly storage: Readonly<{
-            /** 需要 'storage' 权限 */
+            /** 默认已授予 'storage' 权限 */
             get<T = unknown>(key: string): T;
-            /** 需要 'storage' 权限 */
             get<T>(key: string, defaultValue: T): StorageGetResult<T>;
-            /** 需要 'storage' 权限 */
             set(key: string, value: unknown): void;
-            /** 需要 'storage' 权限 */
             remove(key: string): void;
-            /** 需要 'storage' 权限 */
             getAll(): Record<string, unknown>;
-            /** 需要 'storage' 权限 */
             clear(): void;
-            /** 需要 'storage' 权限 */
             onChange(callback: (event: PluginStorageChangeEvent) => void): () => void;
         }>;
 
@@ -440,12 +472,12 @@ declare module '@scrmux/sdk' {
             getConfigValue(key: string): string | undefined;
             /** 获取当前会话关联的远程设备 UUID */
             getCurrentDeviceUUID(): string | undefined;
-            /** 需要 'screen:read' 权限 */
+            /** 需要 'screen' 权限 */
             getStreamWorker(): Worker | undefined;
             /** 获取当前会话连接状态快照 */
             getState(): SessionStateSnapshot;
             /** 获取远程统计信息 */
-            getRemoteStats(): number | null;
+            getRemoteStats(): RemoteStatsSnapshot;
             /** 监听会话状态流转（默认 immediate: true 立即回调一次当前状态） */
             onStateChange(
                 callback: (snapshot: SessionStateSnapshot) => void,
