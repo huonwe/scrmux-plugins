@@ -3,12 +3,17 @@ declare module '@scrmux/sdk' {
     export const SDK_VERSION: '1.1.0';
 
     export const PACKET_TYPE: Readonly<{
-        MOUSE: 0x01;
-        KEYBOARD: 0x02;
-        TOUCH: 0x03;
-        GAMEPAD: 0x04;
-        CUSTOM_MIN: 0x80;
-        CUSTOM_MAX: 0xfe;
+        KEYBOARD: 0x00, // 与 keyboard.js 中的 TYPE_KEY = 0x00 对齐
+        MOUSE: 0x01,
+        TOUCH: 0x02,
+        SCROLL: 0x03,
+        GET_CLIPBOARD: 0x08,
+        SET_CLIPBOARD: 0x09,
+        ROTATE: 0x0b,
+        START_ANDROID_APP: 0x10,
+        GAMEPAD: 0x20,
+        CUSTOM_MIN: 0x80,
+        CUSTOM_MAX: 0xfe,
     }>;
 
     export const INPUT_ACTION: Readonly<{

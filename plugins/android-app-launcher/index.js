@@ -1,8 +1,8 @@
 // @ts-check
-import { definePlugin } from '@scrmux/sdk';
+import { definePlugin, PACKET_TYPE } from '@scrmux/sdk';
 import styles from './style.css';
 
-const SCRCPY_MSG_TYPE_START_APP = 0x10;
+const SCRCPY_MSG_TYPE_START_APP = PACKET_TYPE.START_ANDROID_APP;
 const MAX_APP_NAME_BYTES = 255;
 const EDGE_MARGIN = 12;
 
