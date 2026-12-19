@@ -13,7 +13,7 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const ALLOWED_PERMISSIONS = new Set([
     'input',
     'clipboard',
-    'net',
+    'network',
     'screen',
     'ui',
     'storage',
