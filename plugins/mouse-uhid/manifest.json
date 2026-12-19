@@ -1,7 +1,7 @@
 {
   "id": "scrmux.official.mouse-uhid",
   "name": "Android UHID Virtual Mouse",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Kernel-level UHID relative mouse with Pointer Lock, multi-button clicks, and wheel forwarding for Android.",
   "author": "scrmux",
   "entry": "./index.js",

@@ -1,12 +1,12 @@
 // index.js
 import { definePlugin, PERMISSIONS } from '@scrmux/sdk';
 
-const UHID_MOUSE_ICON_PATH =
-    'M13 1.07V9h7c0-4.08-3.05-7.44-7-7.93zM4 15c0 4.42 3.58 8 8 8s8-3.58 8-8v-4H4v4zm7-13.93C7.05 1.56 4 4.92 4 9h7V1.07z';
-
 const SC_CONTROL_MSG_TYPE_UHID_CREATE = 12;
 const SC_CONTROL_MSG_TYPE_UHID_INPUT = 13;
 const SC_CONTROL_MSG_TYPE_UHID_DESTROY = 14;
+
+const SENSITIVITY = 1.0; // 高分屏/高DPI如果觉得太快可调到 0.5 ~ 0.8
+const MAX_SINGLE_DELTA = 500; // 过滤 Chromium Pointer Lock 偶发尖峰
 
 // 自定义 UHID 设备 ID，避免与系统默认设备冲突
 const UHID_DEVICE_ID = 2;
@@ -20,48 +20,46 @@ const MOUSE_REPORT_DESCRIPTOR = new Uint8Array([
     0x09, 0x01,       //   Usage (Pointer)
     0xA1, 0x00,       //   Collection (Physical)
 
-    // 5 Buttons
-    0x05, 0x09,       //     Usage Page (Buttons)
-    0x19, 0x01,       //     Usage Minimum (1)
-    0x29, 0x05,       //     Usage Maximum (5)
-    0x15, 0x00,       //     Logical Minimum (0)
-    0x25, 0x01,       //     Logical Maximum (1)
-    0x95, 0x05,       //     Report Count (5)
-    0x75, 0x01,       //     Report Size (1)
-    0x81, 0x02,       //     Input (Data, Variable, Absolute)
+    // 5 Buttons + 3 bits padding (1 byte)
+    0x05, 0x09, 0x19, 0x01, 0x29, 0x05,
+    0x15, 0x00, 0x25, 0x01, 0x95, 0x05, 0x75, 0x01, 0x81, 0x02,
+    0x95, 0x01, 0x75, 0x03, 0x81, 0x01,
 
-    // 3 bits padding
-    0x95, 0x01,       //     Report Count (1)
-    0x75, 0x03,       //     Report Size (3)
-    0x81, 0x01,       //     Input (Constant)
-
-    // Relative X, Y, Wheel
+    // Relative X, Y: 升级为 16-bit signed (-32767 ~ 32767)
     0x05, 0x01,       //     Usage Page (Generic Desktop)
     0x09, 0x30,       //     Usage (X)
     0x09, 0x31,       //     Usage (Y)
+    0x16, 0x01, 0x80, //     Logical Minimum (-32767, little-endian)
+    0x26, 0xFF, 0x7F, //     Logical Maximum (32767, little-endian)
+    0x75, 0x10,       //     Report Size (16)
+    0x95, 0x02,       //     Report Count (2)
+    0x81, 0x06,       //     Input (Data, Variable, Relative)
+
+    // Wheel: 保持 8-bit signed (-127 ~ 127)
     0x09, 0x38,       //     Usage (Wheel)
     0x15, 0x81,       //     Logical Minimum (-127)
     0x25, 0x7F,       //     Logical Maximum (127)
     0x75, 0x08,       //     Report Size (8)
-    0x95, 0x03,       //     Report Count (3)
-    0x81, 0x06,       //     Input (Data, Variable, Relative)
-
-    // Horizontal Wheel (AC Pan)
-    0x05, 0x0C,       //     Usage Page (Consumer Page)
-    0x0A, 0x38, 0x02, //     Usage (AC Pan)
-    0x15, 0x81,       //     Logical Minimum (-127)
-    0x25, 0x7F,       //     Logical Maximum (127)
-    0x75, 0x08,       //     Report Size (8)
     0x95, 0x01,       //     Report Count (1)
     0x81, 0x06,       //     Input (Data, Variable, Relative)
 
-    0xC0,             //   End Collection
-    0xC0,             // End Collection
+    // Horizontal Wheel (AC Pan): 8-bit
+    0x05, 0x0C,
+    0x0A, 0x38, 0x02,
+    0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x01, 0x81, 0x06,
+
+    0xC0,
+    0xC0,
 ]);
 
 function clampInt8(val) {
     return Math.max(-127, Math.min(127, val));
 }
+
+function clampInt16(val) {
+    return Math.max(-32767, Math.min(32767, val));
+}
+
 
 function createUHIDCreatePacket(deviceID = UHID_DEVICE_ID) {
     const encoder = new TextEncoder();
@@ -92,19 +90,19 @@ function createUHIDCreatePacket(deviceID = UHID_DEVICE_ID) {
 }
 
 function createUHIDInputPacket(buttons, deltaX, deltaY, wheel = 0, hWheel = 0, deviceID = UHID_DEVICE_ID) {
-    // [0] Type(1B) | [1..2] DeviceID(2B) | [3..4] ReportSize(2B) | [5..9] HID Report(5B)
-    const reportSize = 5;
+    // 1B buttons + 2B X + 2B Y + 1B wheel + 1B hWheel = 7 bytes
+    const reportSize = 7;
     const buffer = new ArrayBuffer(1 + 2 + 2 + reportSize);
     const view = new DataView(buffer);
 
     let offset = 0;
     view.setUint8(offset, SC_CONTROL_MSG_TYPE_UHID_INPUT); offset += 1;
-    view.setUint16(offset, deviceID, false); offset += 2;
-    view.setUint16(offset, reportSize, false); offset += 2;
+    view.setUint16(offset, deviceID, false); offset += 2;   // scrcpy header: big-endian
+    view.setUint16(offset, reportSize, false); offset += 2; // scrcpy header: big-endian
 
     view.setUint8(offset, buttons); offset += 1;
-    view.setInt8(offset, clampInt8(deltaX)); offset += 1;
-    view.setInt8(offset, clampInt8(deltaY)); offset += 1;
+    view.setInt16(offset, clampInt16(deltaX), true); offset += 2; // HID payload: little-endian
+    view.setInt16(offset, clampInt16(deltaY), true); offset += 2; // HID payload: little-endian
     view.setInt8(offset, clampInt8(wheel)); offset += 1;
     view.setInt8(offset, clampInt8(hWheel)); offset += 1;
 
@@ -128,7 +126,7 @@ export default definePlugin({
 
         let enabled = false;
         let mouseButtons = 0; // bit 0=左键, bit 1=右键, bit 2=中键
-        const pendingMouseMove = { deltaX: 0, deltaY: 0, wheel: 0 };
+        const pendingMouseMove = { deltaX: 0, deltaY: 0, wheel: 0, hWheel: 0 };
         let rafId = null;
 
         function sendUHID(packet) {
@@ -143,6 +141,7 @@ export default definePlugin({
             pendingMouseMove.deltaX = 0;
             pendingMouseMove.deltaY = 0;
             pendingMouseMove.wheel = 0;
+            pendingMouseMove.hWheel = 0;
 
             if (mouseButtons !== 0) {
                 mouseButtons = 0;
@@ -152,42 +151,21 @@ export default definePlugin({
             }
         }
 
-        function sendMouseMove() {
-            if (!enabled) return;
+        function flushMouse(forceSendButtons = false) {
+            const dx = clampInt16(Math.trunc(pendingMouseMove.deltaX));
+            const dy = clampInt16(Math.trunc(pendingMouseMove.deltaY));
+            const wheel = clampInt8(Math.trunc(pendingMouseMove.wheel));
+            const hWheel = clampInt8(Math.trunc(pendingMouseMove.hWheel));
 
-            const sendWheel = Math.trunc(pendingMouseMove.wheel);
-            const sendDx = Math.trunc(pendingMouseMove.deltaX);
-            const sendDy = Math.trunc(pendingMouseMove.deltaY);
-
-            if (sendDx !== 0 || sendDy !== 0 || sendWheel !== 0) {
-                const clampedDx = clampInt8(sendDx);
-                const clampedDy = clampInt8(sendDy);
-                const clampedWheel = clampInt8(sendWheel);
-
-                sendUHID(createUHIDInputPacket(mouseButtons, clampedDx, clampedDy, clampedWheel));
-
-                pendingMouseMove.deltaX -= clampedDx;
-                pendingMouseMove.deltaY -= clampedDy;
-                pendingMouseMove.wheel -= clampedWheel;
-
-                if (
-                    Math.trunc(pendingMouseMove.deltaX) !== 0 ||
-                    Math.trunc(pendingMouseMove.deltaY) !== 0 ||
-                    Math.trunc(pendingMouseMove.wheel) !== 0
-                ) {
-                    scheduleMouseSend();
-                }
+            if (forceSendButtons || dx !== 0 || dy !== 0 || wheel !== 0 || hWheel !== 0) {
+                sendUHID(createUHIDInputPacket(mouseButtons, dx, dy, wheel, hWheel));
+                pendingMouseMove.deltaX -= dx;
+                pendingMouseMove.deltaY -= dy;
+                pendingMouseMove.wheel -= wheel;
+                pendingMouseMove.hWheel -= hWheel;
             }
         }
 
-        function scheduleMouseSend() {
-            if (rafId === null) {
-                rafId = requestAnimationFrame(() => {
-                    rafId = null;
-                    sendMouseMove();
-                });
-            }
-        }
 
         // 1. 注册到 'pointer' 互斥槽位（激活时自动通知 touch 与 scroll 让出鼠标/滚轮控制权）
         const uhidMouseMode = ctx.input.registerMode(
@@ -242,7 +220,7 @@ export default definePlugin({
                 if (event.button === 1) mouseButtons |= 0x04; // 中键
                 if (event.button === 2) mouseButtons |= 0x02; // 右键
 
-                sendUHID(createUHIDInputPacket(mouseButtons, 0, 0, 0));
+                flushMouse(true);
             },
             { signal: ctx.signal }
         );
@@ -258,21 +236,22 @@ export default definePlugin({
                 if (event.button === 1) mouseButtons &= ~0x04;
                 if (event.button === 2) mouseButtons &= ~0x02;
 
-                sendUHID(createUHIDInputPacket(mouseButtons, 0, 0, 0));
+                flushMouse(true);
             },
             { signal: ctx.signal }
         );
 
-        surface.addEventListener(
-            'mousemove',
-            (event) => {
-                if (!enabled || !ctx.screen.isPointerLocked()) return;
-                pendingMouseMove.deltaX += event.movementX || 0;
-                pendingMouseMove.deltaY += event.movementY || 0;
-                scheduleMouseSend();
-            },
-            { signal: ctx.signal }
-        );
+        surface.addEventListener('mousemove', (event) => {
+            if (!enabled || !ctx.screen.isPointerLocked()) return;
+
+            const mx = event.movementX || 0;
+            const my = event.movementY || 0;
+            if (Math.abs(mx) > MAX_SINGLE_DELTA || Math.abs(my) > MAX_SINGLE_DELTA) return;
+
+            pendingMouseMove.deltaX += mx * SENSITIVITY;
+            pendingMouseMove.deltaY += my * SENSITIVITY;
+            flushMouse(false); // 立刻发送，不经过 rAF 额外等一帧
+        }, { signal: ctx.signal });
 
         surface.addEventListener(
             'contextmenu',
@@ -285,6 +264,11 @@ export default definePlugin({
             { signal: ctx.signal }
         );
 
+        function normalizeWheelDelta(delta, deltaMode) {
+            if (deltaMode === WheelEvent.DOM_DELTA_LINE) return delta / 3; // Firefox 默认每格约 3 行
+            if (deltaMode === WheelEvent.DOM_DELTA_PAGE) return delta * 3;
+            return delta / 100; // DOM_DELTA_PIXEL：Chrome/Edge 每格通常为 100~120px
+        }
         surface.addEventListener(
             'wheel',
             (event) => {
@@ -292,8 +276,12 @@ export default definePlugin({
                 event.preventDefault();
                 event.stopPropagation();
 
-                pendingMouseMove.wheel += -event.deltaY / 100;
-                scheduleMouseSend();
+                // HID Wheel 正值向上（与浏览器 deltaY 相反）
+                pendingMouseMove.wheel += normalizeWheelDelta(-event.deltaY, event.deltaMode);
+                // HID AC Pan 正值向右（与浏览器 deltaX 同向）
+                pendingMouseMove.hWheel += normalizeWheelDelta(event.deltaX, event.deltaMode);
+
+                flushMouse(false);
             },
             { passive: false, signal: ctx.signal }
         );
