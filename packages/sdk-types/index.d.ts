@@ -333,6 +333,16 @@ declare module '@scrmux/sdk' {
                 pressure?: number,
                 buttons?: number
             ): void;
+            sendPen(
+                action: number,
+                toolType?: number, // PEN_TOOL.PEN
+                buttons?: number,
+                posX?: number,
+                posY?: number,
+                pressure?: number,
+                rotation?: number,
+                tilt?: number,
+            ): void;
             sendScroll(
                 x: number,
                 y: number,
