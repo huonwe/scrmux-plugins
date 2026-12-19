@@ -162,7 +162,7 @@ export default definePlugin({
         let currentModifiers = 0;
 
         function sendUHID(packet) {
-            ctx.net.sendUHID(packet, PERMISSIONS.INPUT_KEYBOARD);
+            ctx.net.sendUHID(packet);
         }
 
         function sendKeyboardReport() {

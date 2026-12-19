@@ -14,7 +14,7 @@
     "protocols": ["scrcpy"],
     "requiredPermissionMask": 3
   },
-  "permissions": ["ui:toolbar", "net:raw"],
+  "permissions": ["ui", "net"],
   "toolbarButtons": [
     {
       "id": "android-apps-btn",

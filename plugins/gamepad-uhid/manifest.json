@@ -12,9 +12,8 @@
     "requiredPermissionMask": 2
   },
   "permissions": [
-    "input:gamepad",
-    "ui:toolbar",
-    "ui:overlay"
+    "input",
+    "ui"
   ],
   "toolbarButtons": [
     {

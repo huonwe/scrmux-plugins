@@ -12,8 +12,8 @@
     "requiredPermissionMask": 2
   },
   "permissions": [
-    "input:mouse",
-    "ui:toolbar"
+    "input",
+    "ui"
   ],
   "toolbarButtons": [
     {

@@ -12,9 +12,8 @@
     "requiredPermissionMask": 2
   },
   "permissions": [
-    "input:keyboard",
-    "ui:toolbar",
-    "ui:overlay",
+    "input",
+    "ui",
     "storage"
   ],
   "toolbarButtons": [
