@@ -280,6 +280,7 @@ declare module '@scrmux/sdk' {
         onCleanup(fn: () => void): void;
 
         readonly screen: Readonly<{
+            onResolutionChange(): void;
             /** 需要 'screen:read' 权限 */
             getRemoteCanvas(): HTMLCanvasElement | null;
             /** 需要 'screen:read' 权限 */
