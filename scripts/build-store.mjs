@@ -11,17 +11,11 @@ const PLUGINS_DIR = path.join(ROOT_DIR, 'plugins');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 const ALLOWED_PERMISSIONS = new Set([
-    'input:mouse',
-    'input:keyboard',
-    'input:touch',
-    'input:gamepad',
-    'clipboard:read',
-    'clipboard:write',
-    'net:custom',
-    'net:raw',
-    'screen:read',
-    'ui:toolbar',
-    'ui:overlay',
+    'input',
+    'clipboard',
+    'net',
+    'screen',
+    'ui',
     'storage',
 ]);
 
